@@ -29,6 +29,7 @@ export default function PetLinkGame() {
 
   const [hintTiles, setHintTiles] = useState<[GameTile, GameTile] | null>(null);
   const [connectionPath, setConnectionPath] = useState<PathPoint[] | null>(null);
+  const [connectionTiles, setConnectionTiles] = useState<[GameTile, GameTile] | null>(null);
 
   // 初始化游戏
   const initializeGame = useCallback(() => {
@@ -144,6 +145,7 @@ export default function PetLinkGame() {
           if (connectionResult && Array.isArray(connectionResult)) {
             // 可以连接，显示连接线
             setConnectionPath(connectionResult);
+            setConnectionTiles([tile1, tile2]);
             
             // 延迟消除方块，让玩家看到连接线
             setTimeout(() => {
@@ -168,6 +170,7 @@ export default function PetLinkGame() {
 
                 // 清除连接线
                 setConnectionPath(null);
+                setConnectionTiles(null);
 
                 // 检查游戏是否完成
                 const gameComplete = isGameComplete(updatedTiles);
@@ -307,6 +310,7 @@ export default function PetLinkGame() {
             onTileClick={handleTileClick}
             hintTiles={hintTiles}
             connectionPath={connectionPath}
+            connectionTiles={connectionTiles}
           />
         </div>
 

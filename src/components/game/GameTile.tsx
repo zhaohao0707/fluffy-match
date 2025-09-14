@@ -10,7 +10,12 @@ interface GameTileProps {
 export default function GameTile({ tile, onClick, isHint = false }: GameTileProps) {
   if (tile.isMatched) {
     return (
-      <div className="w-12 h-12 md:w-16 md:h-16 border border-gray-200 bg-gray-100 rounded-lg opacity-30" />
+      <div 
+        className="w-12 h-12 md:w-16 md:h-16 border border-gray-200 bg-gray-100 rounded-lg opacity-30"
+        data-tile-id={tile.id}
+        data-grid-x={tile.x}
+        data-grid-y={tile.y}
+      />
     );
   }
 
@@ -24,6 +29,9 @@ export default function GameTile({ tile, onClick, isHint = false }: GameTileProp
         !tile.isSelected && !isHint && "border-gray-300 hover:border-gray-400"
       )}
       onClick={() => onClick(tile)}
+      data-tile-id={tile.id}
+      data-grid-x={tile.x}
+      data-grid-y={tile.y}
     >
       <img
         src={tile.image}

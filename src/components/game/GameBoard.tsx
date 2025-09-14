@@ -2,42 +2,22 @@ import { GameTile as GameTileType, PathPoint } from '@/types/game';
 import { GAME_CONFIG } from '@/utils/gameLogic';
 import GameTile from './GameTile';
 import ConnectionLine from './ConnectionLine';
-import { useRef, useEffect, useState } from 'react';
 
 interface GameBoardProps {
   tiles: GameTileType[];
   onTileClick: (tile: GameTileType) => void;
   hintTiles?: [GameTileType, GameTileType] | null;
   connectionPath?: PathPoint[] | null;
+  connectionTiles?: [GameTileType, GameTileType] | null;
 }
 
-export default function GameBoard({ tiles, onTileClick, hintTiles, connectionPath }: GameBoardProps) {
-  const boardRef = useRef<HTMLDivElement>(null);
-  const [boardOffset, setBoardOffset] = useState({ x: 0, y: 0 });
-  const [tileSize, setTileSize] = useState(64); // 默认大小
-
-  useEffect(() => {
-    const updateBoardOffset = () => {
-      if (boardRef.current) {
-        const rect = boardRef.current.getBoundingClientRect();
-        setBoardOffset({ x: rect.left, y: rect.top });
-        
-        // 根据屏幕大小调整方块尺寸
-        const isMobile = window.innerWidth < 768;
-        setTileSize(isMobile ? 48 : 64);
-      }
-    };
-
-    updateBoardOffset();
-    window.addEventListener('resize', updateBoardOffset);
-    window.addEventListener('scroll', updateBoardOffset);
-
-    return () => {
-      window.removeEventListener('resize', updateBoardOffset);
-      window.removeEventListener('scroll', updateBoardOffset);
-    };
-  }, []);
-
+export default function GameBoard({ 
+  tiles, 
+  onTileClick, 
+  hintTiles, 
+  connectionPath, 
+  connectionTiles 
+}: GameBoardProps) {
   const isHintTile = (tile: GameTileType): boolean => {
     if (!hintTiles) return false;
     return hintTiles[0].id === tile.id || hintTiles[1].id === tile.id;
@@ -47,7 +27,6 @@ export default function GameBoard({ tiles, onTileClick, hintTiles, connectionPat
     <div className="relative">
       <div className="bg-gradient-to-br from-pink-100 via-purple-50 to-blue-100 p-4 md:p-6 rounded-2xl shadow-lg">
         <div 
-          ref={boardRef}
           className="grid gap-1 md:gap-2 mx-auto relative"
           style={{
             gridTemplateColumns: `repeat(${GAME_CONFIG.BOARD_WIDTH}, minmax(0, 1fr))`,
@@ -62,7 +41,9 @@ export default function GameBoard({ tiles, onTileClick, hintTiles, connectionPat
                 return (
                   <div 
                     key={`empty-${x}-${y}`} 
-                    className="w-12 h-12 md:w-16 md:h-16" 
+                    className="w-12 h-12 md:w-16 md:h-16"
+                    data-grid-x={x}
+                    data-grid-y={y}
                   />
                 );
               }
@@ -80,11 +61,11 @@ export default function GameBoard({ tiles, onTileClick, hintTiles, connectionPat
       </div>
       
       {/* 连接线 */}
-      {connectionPath && connectionPath.length > 0 && (
+      {connectionPath && connectionPath.length > 0 && connectionTiles && (
         <ConnectionLine
           path={connectionPath}
-          tileSize={tileSize}
-          boardOffset={boardOffset}
+          startTileId={connectionTiles[0].id}
+          endTileId={connectionTiles[1].id}
         />
       )}
     </div>
