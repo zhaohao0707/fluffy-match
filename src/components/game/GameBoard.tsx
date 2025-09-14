@@ -1,22 +1,22 @@
-import { GameTile, PathPoint, LevelConfig } from '@/types/game';
+import { GameTile, LevelConfig, Obstacle } from '@/types/game';
 import GameTileComponent from './GameTile';
-import ConnectionLine from './ConnectionLine';
+import ObstacleCell from './ObstacleCell';
 
 interface GameBoardProps {
   tiles: GameTile[];
+  obstacles: Obstacle[];
   onTileClick: (tile: GameTile) => void;
-  hintTiles?: [GameTile, GameTile] | null;
-  connectionPath?: PathPoint[] | null;
-  connectionTiles?: [GameTile, GameTile] | null;
+  onObstacleClick?: (obstacle: Obstacle) => void;
+  hintTiles: [GameTile, GameTile] | null;
   levelConfig: LevelConfig;
 }
 
 export default function GameBoard({ 
   tiles, 
+  obstacles, 
   onTileClick, 
+  onObstacleClick,
   hintTiles, 
-  connectionPath, 
-  connectionTiles,
   levelConfig 
 }: GameBoardProps) {
   const { boardWidth, boardHeight, theme, style } = levelConfig;
@@ -36,7 +36,7 @@ export default function GameBoard({
       
       {/* 游戏网格 */}
       <div 
-        className="relative grid gap-2 p-4 bg-white bg-opacity-90 rounded-xl backdrop-blur-sm"
+        className="relative grid gap-1 md:gap-2 p-2 md:p-4 bg-white bg-opacity-90 rounded-xl backdrop-blur-sm"
         style={{
           gridTemplateColumns: `repeat(${boardWidth}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${boardHeight}, minmax(0, 1fr))`
@@ -45,35 +45,33 @@ export default function GameBoard({
         {Array.from({ length: boardHeight }, (_, y) =>
           Array.from({ length: boardWidth }, (_, x) => {
             const tile = tiles.find(t => t.x === x && t.y === y);
+            const obstacle = obstacles.find(obs => obs.x === x && obs.y === y);
             const isHinted = hintTiles && tile && 
               (hintTiles[0].id === tile.id || hintTiles[1].id === tile.id);
 
             return (
-              <div key={`${x}-${y}`} className="flex items-center justify-center">
-                {tile ? (
+              <div key={`${x}-${y}`} className="flex items-center justify-center relative">
+                {obstacle ? (
+                  <ObstacleCell
+                    obstacle={obstacle}
+                    onClick={onObstacleClick}
+                  />
+                ) : tile ? (
                   <GameTileComponent
                     tile={tile}
                     onClick={onTileClick}
                     isHint={isHinted}
                     cardStyle={style.cardStyle}
+                    isMoving={levelConfig.movingTiles}
                   />
                 ) : (
-                  <div className="w-16 h-16 md:w-20 md:h-20" />
+                  <div className="w-11 h-11 md:w-14 md:h-14" />
                 )}
               </div>
             );
           })
         )}
       </div>
-
-      {/* 连接线 */}
-      {connectionPath && connectionTiles && (
-        <ConnectionLine
-          path={connectionPath}
-          startTileId={connectionTiles[0].id}
-          endTileId={connectionTiles[1].id}
-        />
-      )}
     </div>
   );
 }

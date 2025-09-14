@@ -1,3 +1,10 @@
+export interface Position {
+  x: number;
+  y: number;
+}
+
+export interface PathPoint extends Position {}
+
 export interface GameTile {
   id: string;
   type: number;
@@ -10,40 +17,29 @@ export interface GameTile {
   animationType?: 'explode' | 'shatter' | 'smoke' | 'fade';
 }
 
-export interface GameState {
-  tiles: GameTile[];
-  score: number;
-  timeLeft: number;
-  isPlaying: boolean;
-  isPaused: boolean;
-  selectedTiles: GameTile[];
-  level: number;
-  gameOver: boolean;
-  gameWon: boolean;
-  shuffleTimeLeft?: number;
-  isShuffling?: boolean;
-}
-
-export interface Position {
+export interface Obstacle {
+  id: string;
+  type: 'rock' | 'box' | 'ice' | 'chain';
   x: number;
   y: number;
+  health: number;
+  isDestructible: boolean;
 }
 
-export interface PathPoint {
-  x: number;
-  y: number;
+export interface PowerUp {
+  type: 'hint' | 'shuffle' | 'bomb';
+  count: number;
+  maxCount: number;
 }
 
-export interface LevelConfig {
-  level: number;
-  boardWidth: number;
-  boardHeight: number;
-  timeLimit: number;
-  theme: GameTheme;
-  style: GameStyle;
-  shuffleInterval?: number; // 自动打乱间隔（秒）
-  movingTiles?: boolean; // 是否有移动的卡片
-  specialEffects?: string[];
+export interface LevelObjective {
+  type: 'classic' | 'collect' | 'puzzle' | 'survival';
+  description: string;
+  target?: {
+    tileType?: number;
+    count?: number;
+  };
+  maxMoves?: number;
 }
 
 export interface GameTheme {
@@ -55,5 +51,39 @@ export interface GameTheme {
 export interface GameStyle {
   name: string;
   cardStyle: string;
-  effectStyle: string;
+  effectStyle: 'explode' | 'shatter' | 'smoke' | 'fade';
+}
+
+export interface LevelConfig {
+  level: number;
+  boardWidth: number;
+  boardHeight: number;
+  timeLimit: number;
+  theme: GameTheme;
+  style: GameStyle;
+  shuffleInterval?: number;
+  movingTiles?: boolean;
+  obstacles?: Obstacle[];
+  powerUps?: PowerUp[];
+  objective: LevelObjective;
+  minTileTypes: number;
+}
+
+export interface GameState {
+  tiles: GameTile[];
+  obstacles: Obstacle[];
+  powerUps: PowerUp[];
+  score: number;
+  timeLeft: number;
+  movesLeft?: number;
+  isPlaying: boolean;
+  isPaused: boolean;
+  selectedTiles: GameTile[];
+  level: number;
+  gameOver: boolean;
+  gameWon: boolean;
+  shuffleTimeLeft?: number;
+  isShuffling: boolean;
+  objective: LevelObjective;
+  objectiveProgress: number;
 }
