@@ -73,8 +73,8 @@ function shuffleArray<T>(array: T[]): void {
   }
 }
 
-// 检查两个方块是否可以连接
-export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[]): boolean {
+// 检查两个方块是否可以连接并返回路径
+export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[]): boolean | PathPoint[] {
   if (tile1.type !== tile2.type || tile1.id === tile2.id) {
     return false;
   }
@@ -91,31 +91,147 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[]):
     }
   });
   
-  return findPath(
+  return findPathWithPoints(
     { x: tile1.x, y: tile1.y },
     { x: tile2.x, y: tile2.y },
     board
   );
 }
 
-// 寻找连接路径（最多两个转弯）
-function findPath(start: Position, end: Position, board: boolean[][]): boolean {
+// 寻找连接路径并返回路径点（最多两个转弯）
+function findPathWithPoints(start: Position, end: Position, board: boolean[][]): PathPoint[] | false {
   // 直接连接
-  if (isDirectPath(start, end, board)) {
-    return true;
+  const directPath = getDirectPath(start, end, board);
+  if (directPath) {
+    return directPath;
   }
   
   // 一个转弯
-  if (isOneCornerPath(start, end, board)) {
-    return true;
+  const oneCornerPath = getOneCornerPath(start, end, board);
+  if (oneCornerPath) {
+    return oneCornerPath;
   }
   
   // 两个转弯
-  if (isTwoCornerPath(start, end, board)) {
-    return true;
+  const twoCornerPath = getTwoCornerPath(start, end, board);
+  if (twoCornerPath) {
+    return twoCornerPath;
   }
   
   return false;
+}
+
+// 获取直接路径的点
+function getDirectPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+  if (start.x === end.x) {
+    // 垂直路径
+    const minY = Math.min(start.y, end.y);
+    const maxY = Math.max(start.y, end.y);
+    for (let y = minY + 1; y < maxY; y++) {
+      if (board[y][start.x]) return null;
+    }
+    return [
+      { x: start.x, y: start.y },
+      { x: end.x, y: end.y }
+    ];
+  } else if (start.y === end.y) {
+    // 水平路径
+    const minX = Math.min(start.x, end.x);
+    const maxX = Math.max(start.x, end.x);
+    for (let x = minX + 1; x < maxX; x++) {
+      if (board[start.y][x]) return null;
+    }
+    return [
+      { x: start.x, y: start.y },
+      { x: end.x, y: end.y }
+    ];
+  }
+  return null;
+}
+
+// 获取一个转弯的路径点
+function getOneCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+  // 尝试两个可能的转弯点
+  const corner1 = { x: start.x, y: end.y };
+  const corner2 = { x: end.x, y: start.y };
+  
+  // 检查转弯点1
+  if (!board[corner1.y][corner1.x]) {
+    if (isDirectPath(start, corner1, board) && isDirectPath(corner1, end, board)) {
+      return [
+        { x: start.x, y: start.y },
+        { x: corner1.x, y: corner1.y },
+        { x: end.x, y: end.y }
+      ];
+    }
+  }
+  
+  // 检查转弯点2
+  if (!board[corner2.y][corner2.x]) {
+    if (isDirectPath(start, corner2, board) && isDirectPath(corner2, end, board)) {
+      return [
+        { x: start.x, y: start.y },
+        { x: corner2.x, y: corner2.y },
+        { x: end.x, y: end.y }
+      ];
+    }
+  }
+  
+  return null;
+}
+
+// 获取两个转弯的路径点
+function getTwoCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+  const height = board.length;
+  const width = board[0].length;
+  
+  // 尝试水平延伸
+  for (let x = 0; x < width; x++) {
+    if (x !== start.x && x !== end.x) {
+      const mid1 = { x, y: start.y };
+      const mid2 = { x, y: end.y };
+      
+      if (!board[mid1.y][mid1.x] && !board[mid2.y][mid2.x]) {
+        if (
+          isDirectPath(start, mid1, board) &&
+          isDirectPath(mid1, mid2, board) &&
+          isDirectPath(mid2, end, board)
+        ) {
+          return [
+            { x: start.x, y: start.y },
+            { x: mid1.x, y: mid1.y },
+            { x: mid2.x, y: mid2.y },
+            { x: end.x, y: end.y }
+          ];
+        }
+      }
+    }
+  }
+  
+  // 尝试垂直延伸
+  for (let y = 0; y < height; y++) {
+    if (y !== start.y && y !== end.y) {
+      const mid1 = { x: start.x, y };
+      const mid2 = { x: end.x, y };
+      
+      if (!board[mid1.y][mid1.x] && !board[mid2.y][mid2.x]) {
+        if (
+          isDirectPath(start, mid1, board) &&
+          isDirectPath(mid1, mid2, board) &&
+          isDirectPath(mid2, end, board)
+        ) {
+          return [
+            { x: start.x, y: start.y },
+            { x: mid1.x, y: mid1.y },
+            { x: mid2.x, y: mid2.y },
+            { x: end.x, y: end.y }
+          ];
+        }
+      }
+    }
+  }
+  
+  return null;
 }
 
 // 检查直接路径
