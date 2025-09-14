@@ -334,11 +334,10 @@ export default function PetLinkGame() {
                 };
               }
 
-              // 检查是否失败
+              // 检查是否失败（移除无可消除方块的检查，因为会自动洗牌）
               const movesExhausted = newMovesLeft !== undefined && newMovesLeft <= 0;
-              const noMoves = !hasAvailableMoves(updatedTiles, levelConfig, updatedObstacles);
               
-              if (movesExhausted || noMoves) {
+              if (movesExhausted) {
                 return {
                   ...currentState,
                   tiles: updatedTiles,
@@ -422,15 +421,43 @@ export default function PetLinkGame() {
     }
   }, [bombMode, toast]);
 
-  // 自动进入下一关
-  useEffect(() => {
-    if (gameState.gameWon && currentLevel < GAME_CONFIG.MAX_LEVELS) {
-      const timer = setTimeout(() => {
-        nextLevel();
-      }, 2000); // 2秒后自动进入下一关
-      return () => clearTimeout(timer);
+  // 检查是否需要自动洗牌
+  const checkAndAutoShuffle = useCallback(() => {
+    if (!gameState.isPlaying || gameState.isPaused || gameState.gameOver || gameState.gameWon) {
+      return;
     }
-  }, [gameState.gameWon, currentLevel, nextLevel]);
+
+    const availableTiles = gameState.tiles.filter(tile => !tile.isMatched);
+    if (availableTiles.length > 0 && !hasAvailableMoves(gameState.tiles, levelConfig, gameState.obstacles)) {
+      // 没有可消除的方块，自动洗牌
+      setGameState(prev => {
+        const newTiles = shuffleBoard(prev.tiles, levelConfig);
+        return {
+          ...prev,
+          tiles: newTiles,
+          isShuffling: true,
+        };
+      });
+      
+      toast({
+        title: "自动洗牌",
+        description: "没有可消除的方块，棋盘已自动重新排列！",
+      });
+
+      setTimeout(() => {
+        setGameState(prev => ({ ...prev, isShuffling: false }));
+      }, 500);
+    }
+  }, [gameState.isPlaying, gameState.isPaused, gameState.gameOver, gameState.gameWon, gameState.tiles, gameState.obstacles, levelConfig, toast]);
+
+  // 在游戏状态改变后检查是否需要自动洗牌
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      checkAndAutoShuffle();
+    }, 1000); // 延迟1秒检查，确保动画完成
+    
+    return () => clearTimeout(timer);
+  }, [gameState.tiles, checkAndAutoShuffle]);
 
   // 游戏计时器
   useEffect(() => {
@@ -645,6 +672,7 @@ export default function PetLinkGame() {
               <li>• 连接路径上不能有其他方块阻挡</li>
               <li>• 在时间限制内完成关卡目标即可获胜</li>
               <li>• 使用道具可以获得额外帮助</li>
+              <li>• 🔄 智能洗牌：当没有可消除方块时会自动重新排列</li>
               <li>• 🪨 岩石：无法摧毁的固定障碍物</li>
               <li>• 📦 木箱：可通过相邻匹配摧毁</li>
               <li>• ❄️ 冰块：需要两次匹配才能摧毁</li>

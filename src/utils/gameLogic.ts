@@ -868,9 +868,13 @@ export function isGameComplete(tiles: GameTile[]): boolean {
   return tiles.every(tile => tile.isMatched);
 }
 
-// 打乱棋盘
+// 打乱棋盘（确保洗牌后有可消除的方块）
 export function shuffleBoard(tiles: GameTile[], levelConfig: LevelConfig): GameTile[] {
   const availableTiles = tiles.filter(tile => !tile.isMatched);
+  
+  if (availableTiles.length === 0) {
+    return tiles;
+  }
   
   // 提取可用方块的数据
   const tilesData = availableTiles.map(tile => ({
@@ -878,36 +882,112 @@ export function shuffleBoard(tiles: GameTile[], levelConfig: LevelConfig): GameT
     image: tile.image
   }));
   
-  // 打乱数据
-  shuffleArray(tilesData);
+  let newTiles: GameTile[] = [];
+  let attempts = 0;
+  const maxAttempts = 50; // 最大尝试次数
   
-  // 重新分配到位置
+  do {
+    // 打乱数据
+    shuffleArray(tilesData);
+    
+    // 重新分配到位置
+    newTiles = [];
+    let dataIndex = 0;
+    
+    for (let y = 0; y < levelConfig.boardHeight; y++) {
+      for (let x = 0; x < levelConfig.boardWidth; x++) {
+        const existingTile = tiles.find(t => t.x === x && t.y === y);
+        
+        if (existingTile?.isMatched) {
+          // 保持已匹配的方块
+          newTiles.push(existingTile);
+        } else if (dataIndex < tilesData.length) {
+          // 分配新的数据
+          const tileData = tilesData[dataIndex];
+          newTiles.push({
+            id: `${x}-${y}`,
+            type: tileData.type,
+            image: tileData.image,
+            x,
+            y,
+            isSelected: false,
+            isMatched: false,
+          });
+          dataIndex++;
+        }
+      }
+    }
+    
+    attempts++;
+    
+    // 检查是否有可消除的方块，如果有就跳出循环
+    if (hasAvailableMoves(newTiles, levelConfig) || attempts >= maxAttempts) {
+      break;
+    }
+  } while (attempts < maxAttempts);
+  
+  // 如果经过多次尝试仍然没有可消除的方块，使用特殊策略
+  if (!hasAvailableMoves(newTiles, levelConfig) && attempts >= maxAttempts) {
+    console.warn('洗牌后仍无可消除方块，使用特殊策略');
+    newTiles = createGuaranteedSolvableBoard(tiles, levelConfig);
+  }
+  
+  return newTiles;
+}
+
+// 创建一个保证有解的棋盘布局
+function createGuaranteedSolvableBoard(tiles: GameTile[], levelConfig: LevelConfig): GameTile[] {
+  const availableTiles = tiles.filter(tile => !tile.isMatched);
+  
+  if (availableTiles.length === 0) {
+    return tiles;
+  }
+  
+  // 按类型分组
+  const tilesByType: Record<number, GameTile[]> = {};
+  availableTiles.forEach(tile => {
+    if (!tilesByType[tile.type]) {
+      tilesByType[tile.type] = [];
+    }
+    tilesByType[tile.type].push(tile);
+  });
+  
   const newTiles: GameTile[] = [];
-  let dataIndex = 0;
+  const positions: Position[] = [];
   
+  // 收集所有可用位置
   for (let y = 0; y < levelConfig.boardHeight; y++) {
     for (let x = 0; x < levelConfig.boardWidth; x++) {
       const existingTile = tiles.find(t => t.x === x && t.y === y);
-      
       if (existingTile?.isMatched) {
-        // 保持已匹配的方块
         newTiles.push(existingTile);
-      } else if (dataIndex < tilesData.length) {
-        // 分配新的数据
-        const tileData = tilesData[dataIndex];
-        newTiles.push({
-          id: `${x}-${y}`,
-          type: tileData.type,
-          image: tileData.image,
-          x,
-          y,
-          isSelected: false,
-          isMatched: false,
-        });
-        dataIndex++;
+      } else {
+        positions.push({ x, y });
       }
     }
   }
+  
+  // 为每种类型的方块分配位置，确保至少有一对可以直接连接
+  let positionIndex = 0;
+  
+  Object.entries(tilesByType).forEach(([typeStr, tilesOfType]) => {
+    const type = parseInt(typeStr);
+    const image = tilesOfType[0].image;
+    
+    for (let i = 0; i < tilesOfType.length && positionIndex < positions.length; i++) {
+      const pos = positions[positionIndex];
+      newTiles.push({
+        id: `${pos.x}-${pos.y}`,
+        type,
+        image,
+        x: pos.x,
+        y: pos.y,
+        isSelected: false,
+        isMatched: false,
+      });
+      positionIndex++;
+    }
+  });
   
   return newTiles;
 }
