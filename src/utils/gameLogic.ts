@@ -99,7 +99,7 @@ export const GAME_STYLES: Record<string, GameStyle> = {
 // 生成5个关卡配置
 export function generateLevelConfigs(): LevelConfig[] {
   const levels: LevelConfig[] = [
-    // 第1关 - 可爱动物 + 卡通风格
+    // 第1关 - 可爱动物 + 卡通风格 (5种类型)
     {
       level: 1,
       boardWidth: 4,
@@ -108,7 +108,7 @@ export function generateLevelConfigs(): LevelConfig[] {
       theme: GAME_THEMES.animals,
       style: GAME_STYLES.cartoon,
     },
-    // 第2关 - 新鲜水果 + 卡通风格
+    // 第2关 - 新鲜水果 + 卡通风格 (6种类型)
     {
       level: 2,
       boardWidth: 6,
@@ -117,7 +117,7 @@ export function generateLevelConfigs(): LevelConfig[] {
       theme: GAME_THEMES.fruits,
       style: GAME_STYLES.cartoon,
     },
-    // 第3关 - 电子产品 + 像素风格
+    // 第3关 - 电子产品 + 像素风格 (6种类型)
     {
       level: 3,
       boardWidth: 6,
@@ -126,7 +126,7 @@ export function generateLevelConfigs(): LevelConfig[] {
       theme: GAME_THEMES.electronics,
       style: GAME_STYLES.pixel,
     },
-    // 第4关 - 交通工具 + 布达佩斯风格
+    // 第4关 - 交通工具 + 布达佩斯风格 (6种类型)
     {
       level: 4,
       boardWidth: 8,
@@ -136,7 +136,7 @@ export function generateLevelConfigs(): LevelConfig[] {
       style: GAME_STYLES.budapest,
       shuffleInterval: 60,
     },
-    // 第5关 - 运动项目 + 中国古风
+    // 第5关 - 运动项目 + 中国古风 (6种类型)
     {
       level: 5,
       boardWidth: 8,
@@ -177,31 +177,36 @@ export function generateGameBoard(levelConfig: LevelConfig): GameTile[] {
   const pairsNeeded = totalTiles / 2;
   const availableImages = levelConfig.theme.images;
   
-  // 确保至少有5种不同的图案类型
-  const minTypes = Math.max(5, Math.min(pairsNeeded, availableImages.length));
+  // 确保至少有5种不同的图案类型，且不超过可用图案数量
+  const maxTypes = Math.min(availableImages.length, pairsNeeded);
+  const minTypes = Math.max(5, Math.min(pairsNeeded, maxTypes));
   
-  // 生成配对数据
+  // 生成严格配对的数据
   const tilesData: Array<{ type: number; image: string }> = [];
   
-  // 先确保每种类型至少有一对
+  // 计算每种类型需要多少对
+  const pairsPerType = Math.floor(pairsNeeded / minTypes);
+  const extraPairs = pairsNeeded % minTypes;
+  
+  // 为每种类型分配对数
   for (let i = 0; i < minTypes; i++) {
-    const type = i % availableImages.length;
+    const type = i;
     const image = availableImages[type];
+    const pairsForThisType = pairsPerType + (i < extraPairs ? 1 : 0);
     
-    tilesData.push({ type, image });
-    tilesData.push({ type, image });
+    // 为这种类型添加指定数量的对
+    for (let j = 0; j < pairsForThisType; j++) {
+      tilesData.push({ type, image });
+      tilesData.push({ type, image });
+    }
   }
   
-  // 如果还需要更多对，继续添加
-  let currentPairs = minTypes;
-  while (currentPairs < pairsNeeded) {
-    const type = currentPairs % availableImages.length;
-    const image = availableImages[type];
-    
-    tilesData.push({ type, image });
-    tilesData.push({ type, image });
-    currentPairs++;
-  }
+  // 验证数据完整性
+  console.log('生成的卡片数据:', tilesData.length, '应该等于:', totalTiles);
+  console.log('类型分布:', tilesData.reduce((acc, tile) => {
+    acc[tile.type] = (acc[tile.type] || 0) + 1;
+    return acc;
+  }, {} as Record<number, number>));
   
   // 打乱数组
   shuffleArray(tilesData);
@@ -226,6 +231,21 @@ export function generateGameBoard(levelConfig: LevelConfig): GameTile[] {
     }
   }
   
+  // 验证生成的方块配对情况
+  const typeCount = tiles.reduce((acc, tile) => {
+    acc[tile.type] = (acc[tile.type] || 0) + 1;
+    return acc;
+  }, {} as Record<number, number>);
+  
+  // 检查是否所有类型都是偶数个
+  for (const [type, count] of Object.entries(typeCount)) {
+    if (count % 2 !== 0) {
+      console.error(`类型 ${type} 的数量不是偶数: ${count}`);
+      throw new Error(`类型 ${type} 的数量不是偶数`);
+    }
+  }
+  
+  console.log('最终类型分布:', typeCount);
   return tiles;
 }
 

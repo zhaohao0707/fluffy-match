@@ -35,8 +35,6 @@ export default function PetLinkGame() {
   });
 
   const [hintTiles, setHintTiles] = useState<[GameTile, GameTile] | null>(null);
-  const [connectionPath, setConnectionPath] = useState<PathPoint[] | null>(null);
-  const [connectionTiles, setConnectionTiles] = useState<[GameTile, GameTile] | null>(null);
 
   // 初始化游戏
   const initializeGame = useCallback((level: number = currentLevel) => {
@@ -59,8 +57,6 @@ export default function PetLinkGame() {
       isShuffling: false,
     }));
     setHintTiles(null);
-    setConnectionPath(null);
-    setConnectionTiles(null);
   }, [currentLevel]);
 
   // 开始游戏
@@ -154,8 +150,6 @@ export default function PetLinkGame() {
     }
 
     setHintTiles(null); // 清除提示
-    setConnectionPath(null); // 清除连接线
-    setConnectionTiles(null); // 清除连接方块
 
     setGameState(prev => {
       const newSelectedTiles = [...prev.selectedTiles];
@@ -201,89 +195,55 @@ export default function PetLinkGame() {
         const [tile1, tile2] = newSelectedTiles;
         const connectionResult = canConnect(tile1, tile2, newTiles, levelConfig);
         
-        if (connectionResult && Array.isArray(connectionResult)) {
-          // 可以连接，显示连接线
-          setConnectionPath(connectionResult);
-          setConnectionTiles([tile1, tile2]);
-          
-          // 设置消除动画
-          const animationType = levelConfig.style.effectStyle as 'explode' | 'shatter' | 'smoke' | 'fade';
+        if (connectionResult) {
+          // 可以连接，直接消除
           const tile1Index = newTiles.findIndex(t => t.id === tile1.id);
           const tile2Index = newTiles.findIndex(t => t.id === tile2.id);
           
           if (tile1Index !== -1 && tile2Index !== -1) {
-            newTiles[tile1Index].isAnimating = true;
-            newTiles[tile1Index].animationType = animationType;
-            newTiles[tile2Index].isAnimating = true;
-            newTiles[tile2Index].animationType = animationType;
+            newTiles[tile1Index].isMatched = true;
+            newTiles[tile1Index].isSelected = false;
+            newTiles[tile2Index].isMatched = true;
+            newTiles[tile2Index].isSelected = false;
           }
+
+          const newScore = prev.score + GAME_CONFIG.POINTS_PER_MATCH;
           
-          // 延迟消除方块，让玩家看到连接线和动画
-          setTimeout(() => {
-            setGameState(currentState => {
-              const updatedTiles = currentState.tiles.map(t => ({ ...t }));
-              const tile1Index = updatedTiles.findIndex(t => t.id === tile1.id);
-              const tile2Index = updatedTiles.findIndex(t => t.id === tile2.id);
-              
-              if (tile1Index !== -1 && tile2Index !== -1) {
-                updatedTiles[tile1Index].isMatched = true;
-                updatedTiles[tile1Index].isSelected = false;
-                updatedTiles[tile1Index].isAnimating = false;
-                updatedTiles[tile2Index].isMatched = true;
-                updatedTiles[tile2Index].isSelected = false;
-                updatedTiles[tile2Index].isAnimating = false;
-              }
+          toast({
+            title: "消除成功！",
+            description: `+${GAME_CONFIG.POINTS_PER_MATCH} 分`,
+          });
 
-              const newScore = currentState.score + GAME_CONFIG.POINTS_PER_MATCH;
-              
-              toast({
-                title: "消除成功！",
-                description: `+${GAME_CONFIG.POINTS_PER_MATCH} 分`,
-              });
+          // 检查游戏是否完成
+          const gameComplete = isGameComplete(newTiles);
+          if (gameComplete) {
+            return {
+              ...prev,
+              tiles: newTiles,
+              selectedTiles: [],
+              score: newScore,
+              gameWon: true,
+              isPlaying: false,
+            };
+          }
 
-              // 清除连接线
-              setConnectionPath(null);
-              setConnectionTiles(null);
+          // 检查是否还有可消除的方块
+          if (!hasAvailableMoves(newTiles, levelConfig)) {
+            return {
+              ...prev,
+              tiles: newTiles,
+              selectedTiles: [],
+              score: newScore,
+              gameOver: true,
+              isPlaying: false,
+            };
+          }
 
-              // 检查游戏是否完成
-              const gameComplete = isGameComplete(updatedTiles);
-              if (gameComplete) {
-                return {
-                  ...currentState,
-                  tiles: updatedTiles,
-                  selectedTiles: [],
-                  score: newScore,
-                  gameWon: true,
-                  isPlaying: false,
-                };
-              }
-
-              // 检查是否还有可消除的方块
-              if (!hasAvailableMoves(updatedTiles, levelConfig)) {
-                return {
-                  ...currentState,
-                  tiles: updatedTiles,
-                  selectedTiles: [],
-                  score: newScore,
-                  gameOver: true,
-                  isPlaying: false,
-                };
-              }
-
-              return {
-                ...currentState,
-                tiles: updatedTiles,
-                selectedTiles: [],
-                score: newScore,
-              };
-            });
-          }, 1000); // 显示连接线和动画1秒
-
-          // 立即返回当前状态，保持选中状态直到连接线消失
           return {
             ...prev,
             tiles: newTiles,
-            selectedTiles: newSelectedTiles,
+            selectedTiles: [],
+            score: newScore,
           };
         } else {
           // 不能连接，立即清除所有选择状态
@@ -468,8 +428,6 @@ export default function PetLinkGame() {
             tiles={gameState.tiles}
             onTileClick={handleTileClick}
             hintTiles={hintTiles}
-            connectionPath={connectionPath}
-            connectionTiles={connectionTiles}
             levelConfig={levelConfig}
           />
         </div>
