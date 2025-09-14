@@ -56,7 +56,15 @@ export default function GameBoard({
                     obstacle={obstacle}
                     onClick={onObstacleClick}
                   />
-                ) : tile ? (
+                ) : tile && !tile.isMatched ? (
+                  <GameTileComponent
+                    tile={tile}
+                    onClick={onTileClick}
+                    isHint={isHinted}
+                    cardStyle={style.cardStyle}
+                    isMoving={levelConfig.movingTiles}
+                  />
+                ) : tile && tile.isMatched && tile.isAnimating ? (
                   <GameTileComponent
                     tile={tile}
                     onClick={onTileClick}

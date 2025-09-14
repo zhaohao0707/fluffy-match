@@ -23,7 +23,7 @@ export default function GameTileComponent({ tile, onClick, isHint = false, cardS
   }, [tile.isAnimating]);
 
   if (tile.isMatched && !isAnimating) {
-    return <div className="w-11 h-11 md:w-14 md:h-14" />;
+    return null;
   }
 
   const getAnimationClass = () => {
