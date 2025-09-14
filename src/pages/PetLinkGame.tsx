@@ -92,7 +92,7 @@ export default function PetLinkGame() {
   // 下一关
   const nextLevel = useCallback(() => {
     const newLevel = currentLevel + 1;
-    if (newLevel <= 100) {
+    if (newLevel <= 5) {
       setCurrentLevel(newLevel);
       initializeGame(newLevel);
       toast({
@@ -407,18 +407,45 @@ export default function PetLinkGame() {
       
       <div className="relative max-w-7xl mx-auto">
         {/* 游戏标题 */}
-        <div className="text-center mb-6">
-          <h1 className="text-4xl md:text-6xl font-bold mb-2 relative">
-            <span className="absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 bg-clip-text text-transparent blur-sm">
-              萌宠连连看
-            </span>
-            <span className="relative bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent drop-shadow-2xl">
-              萌宠连连看
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-white via-yellow-200 to-white bg-clip-text text-transparent opacity-30 animate-pulse">
-              萌宠连连看
-            </div>
-          </h1>
+        <div className="text-center mb-8">
+          <div className="relative inline-block">
+            {/* 背景光晕效果 */}
+            <div className="absolute -inset-4 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 rounded-full blur-2xl opacity-30 animate-pulse"></div>
+            
+            {/* 主标题 */}
+            <h1 className="relative text-5xl md:text-7xl font-black mb-4">
+              {/* 底层阴影 */}
+              <span className="absolute inset-0 bg-gradient-to-r from-gray-800 to-gray-900 bg-clip-text text-transparent transform translate-x-2 translate-y-2 blur-sm">
+                萌宠连连看
+              </span>
+              
+              {/* 中层渐变 */}
+              <span className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent transform translate-x-1 translate-y-1">
+                萌宠连连看
+              </span>
+              
+              {/* 顶层高光 */}
+              <span className="relative bg-gradient-to-r from-pink-300 via-purple-300 to-blue-300 bg-clip-text text-transparent">
+                萌宠连连看
+              </span>
+              
+              {/* 闪光效果 */}
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent bg-clip-text text-transparent opacity-40 animate-pulse">
+                萌宠连连看
+              </span>
+            </h1>
+            
+            {/* 装饰性元素 */}
+            <div className="absolute -top-6 -left-6 w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full opacity-60 animate-bounce" style={{ animationDelay: '0s' }}></div>
+            <div className="absolute -top-4 -right-8 w-8 h-8 bg-gradient-to-r from-purple-400 to-blue-400 rounded-full opacity-60 animate-bounce" style={{ animationDelay: '0.5s' }}></div>
+            <div className="absolute -bottom-6 -left-4 w-6 h-6 bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full opacity-60 animate-bounce" style={{ animationDelay: '1s' }}></div>
+            <div className="absolute -bottom-4 -right-6 w-10 h-10 bg-gradient-to-r from-cyan-400 to-pink-400 rounded-full opacity-60 animate-bounce" style={{ animationDelay: '1.5s' }}></div>
+          </div>
+          
+          {/* 副标题 */}
+          <p className="text-white text-xl md:text-2xl font-semibold drop-shadow-2xl opacity-90 tracking-wide">
+            🎮 休闲益智 · 萌趣无限 🎮
+          </p>
         </div>
 
         {/* 游戏控制面板 */}

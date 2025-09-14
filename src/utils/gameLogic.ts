@@ -115,37 +115,58 @@ export const GAME_STYLES: Record<string, GameStyle> = {
   }
 };
 
-// 生成100个关卡配置
+// 生成5个关卡配置
 export function generateLevelConfigs(): LevelConfig[] {
-  const levels: LevelConfig[] = [];
-  const themeKeys = Object.keys(GAME_THEMES);
-  const styleKeys = Object.keys(GAME_STYLES);
-  
-  for (let level = 1; level <= 100; level++) {
-    const themeIndex = Math.floor((level - 1) / 10) % themeKeys.length;
-    const styleIndex = Math.floor((level - 1) / 20) % styleKeys.length;
-    
-    const theme = GAME_THEMES[themeKeys[themeIndex]];
-    const style = GAME_STYLES[styleKeys[styleIndex]];
-    
-    // 根据关卡计算难度
-    const difficulty = Math.floor((level - 1) / 10) + 1;
-    const baseWidth = 6;
-    const baseHeight = 6;
-    const baseTime = 300;
-    
-    levels.push({
-      level,
-      boardWidth: Math.min(baseWidth + Math.floor(difficulty / 2), 12),
-      boardHeight: Math.min(baseHeight + Math.floor(difficulty / 2), 10),
-      timeLimit: Math.max(baseTime - (difficulty - 1) * 20, 120),
-      theme,
-      style,
-      shuffleInterval: level > 20 ? Math.max(60 - difficulty * 5, 30) : undefined,
-      movingTiles: level > 40,
-      specialEffects: level > 60 ? ['gravity', 'rotation'] : undefined
-    });
-  }
+  const levels: LevelConfig[] = [
+    // 第1关 - 可爱动物 + 卡通风格
+    {
+      level: 1,
+      boardWidth: 4,
+      boardHeight: 4,
+      timeLimit: 180,
+      theme: GAME_THEMES.animals,
+      style: GAME_STYLES.cartoon,
+    },
+    // 第2关 - 新鲜水果 + 卡通风格
+    {
+      level: 2,
+      boardWidth: 6,
+      boardHeight: 4,
+      timeLimit: 200,
+      theme: GAME_THEMES.fruits,
+      style: GAME_STYLES.cartoon,
+    },
+    // 第3关 - 电子产品 + 像素风格
+    {
+      level: 3,
+      boardWidth: 6,
+      boardHeight: 6,
+      timeLimit: 220,
+      theme: GAME_THEMES.electronics,
+      style: GAME_STYLES.pixel,
+    },
+    // 第4关 - 交通工具 + 布达佩斯风格
+    {
+      level: 4,
+      boardWidth: 8,
+      boardHeight: 6,
+      timeLimit: 240,
+      theme: GAME_THEMES.vehicles,
+      style: GAME_STYLES.budapest,
+      shuffleInterval: 60,
+    },
+    // 第5关 - 运动项目 + 中国古风
+    {
+      level: 5,
+      boardWidth: 8,
+      boardHeight: 8,
+      timeLimit: 300,
+      theme: GAME_THEMES.sports,
+      style: GAME_STYLES.chinese,
+      shuffleInterval: 45,
+      movingTiles: true,
+    }
+  ];
   
   return levels;
 }
@@ -264,31 +285,37 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[], 
     return false;
   }
   
-  // 创建扩展的棋盘状态数组（包括外围一圈）
-  const extendedWidth = levelConfig.boardWidth + 2;
-  const extendedHeight = levelConfig.boardHeight + 2;
-  const board: boolean[][] = Array(extendedHeight)
+  // 创建棋盘状态数组
+  const board: boolean[][] = Array(levelConfig.boardHeight)
     .fill(null)
-    .map(() => Array(extendedWidth).fill(false));
+    .map(() => Array(levelConfig.boardWidth).fill(false));
   
-  // 标记未匹配的方块为阻挡（坐标偏移+1）
+  // 标记未匹配的方块为阻挡
   tiles.forEach(tile => {
     if (!tile.isMatched && tile.id !== tile1.id && tile.id !== tile2.id) {
-      board[tile.y + 1][tile.x + 1] = true;
+      board[tile.y][tile.x] = true;
     }
   });
   
-  const start = { x: tile1.x + 1, y: tile1.y + 1 };
-  const end = { x: tile2.x + 1, y: tile2.y + 1 };
+  const start = { x: tile1.x, y: tile1.y };
+  const end = { x: tile2.x, y: tile2.y };
   
-  // 使用BFS算法寻找最短路径，最多允许2个转弯
-  const path = findPathWithBFS(start, end, board);
-  if (path && path.length > 0) {
-    // 转换回原始坐标并验证转弯次数
-    const originalPath = path.map(p => ({ x: p.x - 1, y: p.y - 1 }));
-    if (countTurns(originalPath) <= 2) {
-      return originalPath;
-    }
+  // 1. 检查直接连接（包括相邻）
+  const directPath = findDirectPath(start, end, board, levelConfig);
+  if (directPath) {
+    return directPath;
+  }
+  
+  // 2. 检查一个转弯的连接
+  const oneCornerPath = findOneCornerPath(start, end, board, levelConfig);
+  if (oneCornerPath) {
+    return oneCornerPath;
+  }
+  
+  // 3. 检查两个转弯的连接（包括外围连接）
+  const twoCornerPath = findTwoCornerPath(start, end, board, levelConfig);
+  if (twoCornerPath) {
+    return twoCornerPath;
   }
   
   return false;
@@ -401,7 +428,7 @@ function countTurns(path: PathPoint[]): number {
 }
 
 // 检查直接连接（水平或垂直，包括相邻）
-function findDirectPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+function findDirectPath(start: Position, end: Position, board: boolean[][], levelConfig: LevelConfig): PathPoint[] | null {
   // 检查是否在同一行或同一列
   if (start.x === end.x) {
     // 垂直连接
@@ -443,15 +470,15 @@ function findDirectPath(start: Position, end: Position, board: boolean[][]): Pat
 }
 
 // 检查一个转弯的连接
-function findOneCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+function findOneCornerPath(start: Position, end: Position, board: boolean[][], levelConfig: LevelConfig): PathPoint[] | null {
   // 尝试两个可能的转弯点
   const corner1 = { x: start.x, y: end.y };
   const corner2 = { x: end.x, y: start.y };
   
   // 检查转弯点1 (start.x, end.y)
   if (isValidPosition(corner1, board) && !board[corner1.y][corner1.x]) {
-    const path1 = findDirectPath(start, corner1, board);
-    const path2 = findDirectPath(corner1, end, board);
+    const path1 = findDirectPath(start, corner1, board, levelConfig);
+    const path2 = findDirectPath(corner1, end, board, levelConfig);
     if (path1 && path2) {
       return [start, corner1, end];
     }
@@ -459,8 +486,8 @@ function findOneCornerPath(start: Position, end: Position, board: boolean[][]): 
   
   // 检查转弯点2 (end.x, start.y)
   if (isValidPosition(corner2, board) && !board[corner2.y][corner2.x]) {
-    const path1 = findDirectPath(start, corner2, board);
-    const path2 = findDirectPath(corner2, end, board);
+    const path1 = findDirectPath(start, corner2, board, levelConfig);
+    const path2 = findDirectPath(corner2, end, board, levelConfig);
     if (path1 && path2) {
       return [start, corner2, end];
     }
@@ -470,7 +497,7 @@ function findOneCornerPath(start: Position, end: Position, board: boolean[][]): 
 }
 
 // 检查两个转弯的连接（包括外围连接）
-function findTwoCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+function findTwoCornerPath(start: Position, end: Position, board: boolean[][], levelConfig: LevelConfig): PathPoint[] | null {
   const height = board.length;
   const width = board[0].length;
   
