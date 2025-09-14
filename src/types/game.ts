@@ -6,6 +6,8 @@ export interface GameTile {
   y: number;
   isSelected: boolean;
   isMatched: boolean;
+  isAnimating?: boolean;
+  animationType?: 'explode' | 'shatter' | 'smoke' | 'fade';
 }
 
 export interface GameState {
@@ -18,6 +20,8 @@ export interface GameState {
   level: number;
   gameOver: boolean;
   gameWon: boolean;
+  shuffleTimeLeft?: number;
+  isShuffling?: boolean;
 }
 
 export interface Position {
@@ -28,5 +32,28 @@ export interface Position {
 export interface PathPoint {
   x: number;
   y: number;
-  direction?: 'horizontal' | 'vertical';
+}
+
+export interface LevelConfig {
+  level: number;
+  boardWidth: number;
+  boardHeight: number;
+  timeLimit: number;
+  theme: GameTheme;
+  style: GameStyle;
+  shuffleInterval?: number; // 自动打乱间隔（秒）
+  movingTiles?: boolean; // 是否有移动的卡片
+  specialEffects?: string[];
+}
+
+export interface GameTheme {
+  name: string;
+  images: string[];
+  background: string;
+}
+
+export interface GameStyle {
+  name: string;
+  cardStyle: string;
+  effectStyle: string;
 }

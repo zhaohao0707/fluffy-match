@@ -1,38 +1,179 @@
-import { GameTile, Position, PathPoint } from '@/types/game';
+import { GameTile, Position, PathPoint, LevelConfig, GameTheme, GameStyle } from '@/types/game';
 
-// 萌宠图片数组
-export const PET_IMAGES = [
-  'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg', // 小猫咪
-  'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg', // 小狗
-  'https://miaoda-site-img.cdn.bcebos.com/5799fa21-c592-434c-a8f7-4e54469c03e2/images/2c0130f2-911d-11f0-a567-1ea3ef713798_0.jpg', // 小兔子
-  'https://miaoda-site-img.cdn.bcebos.com/42cd9c1b-384f-491a-811f-8440cb586409/images/2af18806-911d-11f0-814b-627aacd6fc83_0.jpg', // 小熊猫
-  'https://miaoda-site-img.cdn.bcebos.com/3e532dd9-db66-468b-87a3-b6b85e824f7d/images/2b4384d0-911d-11f0-8500-dacf15c4e777_0.jpg', // 小仓鼠
-  'https://miaoda-site-img.cdn.bcebos.com/65be3e7d-9b4d-48c2-9606-b36d7cb508b3/images/2c507ac2-911d-11f0-814b-627aacd6fc83_0.jpg', // 小狐狸
-  'https://miaoda-site-img.cdn.bcebos.com/1684741e-6396-4c06-84b8-d0bd264b6284/images/2c9c2d64-911d-11f0-8500-dacf15c4e777_0.jpg', // 小企鹅
-  'https://miaoda-site-img.cdn.bcebos.com/34af5695-7ef2-4e8c-90ae-5428e62de0fc/images/2d46e0a6-911d-11f0-a567-1ea3ef713798_0.jpg', // 小猪
-];
+// 游戏主题配置
+export const GAME_THEMES: Record<string, GameTheme> = {
+  animals: {
+    name: '可爱动物',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/5799fa21-c592-434c-a8f7-4e54469c03e2/images/2c0130f2-911d-11f0-a567-1ea3ef713798_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/42cd9c1b-384f-491a-811f-8440cb586409/images/2af18806-911d-11f0-814b-627aacd6fc83_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/3e532dd9-db66-468b-87a3-b6b85e824f7d/images/2b4384d0-911d-11f0-8500-dacf15c4e777_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/65be3e7d-9b4d-48c2-9606-b36d7cb508b3/images/2c507ac2-911d-11f0-814b-627aacd6fc83_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/1684741e-6396-4c06-84b8-d0bd264b6284/images/2c9c2d64-911d-11f0-8500-dacf15c4e777_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/34af5695-7ef2-4e8c-90ae-5428e62de0fc/images/2d46e0a6-911d-11f0-a567-1ea3ef713798_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/4e6fcde5-8d5f-42f4-9567-076bb0193426/images/cb1fd6f8-9135-11f0-bc5f-be96d847c82a_0.jpg'
+  },
+  fruits: {
+    name: '新鲜水果',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/33f4b0e1-bd22-4b9f-81d5-bbf5c8c173e9/images/c42b2280-9135-11f0-842d-22ca35a46c75_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/4e6fcde5-8d5f-42f4-9567-076bb0193426/images/cb1fd6f8-9135-11f0-bc5f-be96d847c82a_0.jpg'
+  },
+  electronics: {
+    name: '电子产品',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/a9444b99-5517-4772-9713-d62bdb20a0b0/images/c403125e-9135-11f0-bc5f-be96d847c82a_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/11e81fff-9816-4d72-98ea-bcb052d3a942/images/cda1a4ec-9135-11f0-842d-22ca35a46c75_0.jpg'
+  },
+  vehicles: {
+    name: '交通工具',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/0cada813-6b7d-4f95-8fec-cd1ab456c604/images/c5565ab2-9135-11f0-bc5f-be96d847c82a_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/106515cb-320f-4997-8e4a-0b3da85ccd9c/images/cc4349b6-9135-11f0-842d-22ca35a46c75_0.jpg'
+  },
+  sports: {
+    name: '运动项目',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/25e0b1ae-b678-4564-8331-b28f00301696/images/c61d8718-9135-11f0-842d-22ca35a46c75_0.jpg',
+    ],
+    background: 'https://miaoda-img.cdn.bcebos.com/img/corpus/650d01d97f0149469084620641db6443.jpg'
+  },
+  flags: {
+    name: '世界国旗',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/b0443396-3d2a-4bf0-b010-38167c6fcdf2/images/c58c2408-9135-11f0-a567-1ea3ef713798_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/db5b84fc-ab6b-465d-8574-f44e18ca475a/images/cca79614-9135-11f0-a567-1ea3ef713798_0.jpg'
+  },
+  chinese: {
+    name: '中国古风',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/6e3f460d-f8ab-46d3-8217-3c47a05a721f/images/c8fe1696-9135-11f0-842d-22ca35a46c75_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/aec3925f-94ef-48bf-bf05-c1b8f13cb993/images/c9698804-9135-11f0-bc5f-be96d847c82a_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/8e53f0c0-6fa1-4fcc-ad52-1044df635e3c/images/cc6a3242-9135-11f0-bc5f-be96d847c82a_0.jpg'
+  },
+  budapest: {
+    name: '布达佩斯风格',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/5cb9b988-98fc-4e2b-8086-71e108ddd207/images/c9b525f2-9135-11f0-a567-1ea3ef713798_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/94ddbd56-c936-4b87-b445-5556d26f8246/images/caab00c6-9135-11f0-842d-22ca35a46c75_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/8e53f0c0-6fa1-4fcc-ad52-1044df635e3c/images/cc6a3242-9135-11f0-bc5f-be96d847c82a_0.jpg'
+  },
+  pixel: {
+    name: '像素风格',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/c9016a44-4bfd-4b29-9292-b05ee20556f6/images/c76922e4-9135-11f0-bc5f-be96d847c82a_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/4a407625-9739-4d49-80b0-eeae3bf3965f/images/c6c94256-9135-11f0-a567-1ea3ef713798_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/11e81fff-9816-4d72-98ea-bcb052d3a942/images/cda1a4ec-9135-11f0-842d-22ca35a46c75_0.jpg'
+  },
+  handdrawn: {
+    name: '手绘风格',
+    images: [
+      'https://miaoda-site-img.cdn.bcebos.com/1b436d57-c24d-44bd-a293-d54236563bfc/images/c770f30c-9135-11f0-842d-22ca35a46c75_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg',
+    ],
+    background: 'https://miaoda-site-img.cdn.bcebos.com/4e6fcde5-8d5f-42f4-9567-076bb0193426/images/cb1fd6f8-9135-11f0-bc5f-be96d847c82a_0.jpg'
+  }
+};
+
+// 游戏风格配置
+export const GAME_STYLES: Record<string, GameStyle> = {
+  cartoon: {
+    name: '卡通风格',
+    cardStyle: 'rounded-xl shadow-lg border-4 border-white',
+    effectStyle: 'explode'
+  },
+  pixel: {
+    name: '像素风格',
+    cardStyle: 'rounded-none border-2 border-black pixelated',
+    effectStyle: 'shatter'
+  },
+  budapest: {
+    name: '布达佩斯风格',
+    cardStyle: 'rounded-lg shadow-md border-2 border-amber-300',
+    effectStyle: 'fade'
+  },
+  chinese: {
+    name: '古风',
+    cardStyle: 'rounded-lg shadow-lg border-2 border-red-600',
+    effectStyle: 'smoke'
+  },
+  handdrawn: {
+    name: '手绘风格',
+    cardStyle: 'rounded-2xl shadow-xl border-4 border-gray-300',
+    effectStyle: 'fade'
+  }
+};
+
+// 生成100个关卡配置
+export function generateLevelConfigs(): LevelConfig[] {
+  const levels: LevelConfig[] = [];
+  const themeKeys = Object.keys(GAME_THEMES);
+  const styleKeys = Object.keys(GAME_STYLES);
+  
+  for (let level = 1; level <= 100; level++) {
+    const themeIndex = Math.floor((level - 1) / 10) % themeKeys.length;
+    const styleIndex = Math.floor((level - 1) / 20) % styleKeys.length;
+    
+    const theme = GAME_THEMES[themeKeys[themeIndex]];
+    const style = GAME_STYLES[styleKeys[styleIndex]];
+    
+    // 根据关卡计算难度
+    const difficulty = Math.floor((level - 1) / 10) + 1;
+    const baseWidth = 6;
+    const baseHeight = 6;
+    const baseTime = 300;
+    
+    levels.push({
+      level,
+      boardWidth: Math.min(baseWidth + Math.floor(difficulty / 2), 12),
+      boardHeight: Math.min(baseHeight + Math.floor(difficulty / 2), 10),
+      timeLimit: Math.max(baseTime - (difficulty - 1) * 20, 120),
+      theme,
+      style,
+      shuffleInterval: level > 20 ? Math.max(60 - difficulty * 5, 30) : undefined,
+      movingTiles: level > 40,
+      specialEffects: level > 60 ? ['gravity', 'rotation'] : undefined
+    });
+  }
+  
+  return levels;
+}
+
+// 获取关卡配置
+export function getLevelConfig(level: number): LevelConfig {
+  const configs = generateLevelConfigs();
+  return configs[level - 1] || configs[0];
+}
 
 // 游戏配置
 export const GAME_CONFIG = {
-  BOARD_WIDTH: 8,
-  BOARD_HEIGHT: 8,
-  INITIAL_TIME: 300, // 5分钟
   POINTS_PER_MATCH: 100,
   TIME_BONUS: 10,
 };
 
 // 生成游戏棋盘
-export function generateGameBoard(): GameTile[] {
+export function generateGameBoard(levelConfig: LevelConfig): GameTile[] {
   const tiles: GameTile[] = [];
-  const totalTiles = GAME_CONFIG.BOARD_WIDTH * GAME_CONFIG.BOARD_HEIGHT;
+  const totalTiles = levelConfig.boardWidth * levelConfig.boardHeight;
   const pairsNeeded = totalTiles / 2;
   
   // 确保有偶数个方块
   const tilesData: Array<{ type: number; image: string }> = [];
   
   for (let i = 0; i < pairsNeeded; i++) {
-    const type = i % PET_IMAGES.length;
-    const image = PET_IMAGES[type];
+    const type = i % levelConfig.theme.images.length;
+    const image = levelConfig.theme.images[type];
     
     // 每种类型添加两个
     tilesData.push({ type, image });
@@ -44,8 +185,8 @@ export function generateGameBoard(): GameTile[] {
   
   // 创建游戏方块
   let index = 0;
-  for (let y = 0; y < GAME_CONFIG.BOARD_HEIGHT; y++) {
-    for (let x = 0; x < GAME_CONFIG.BOARD_WIDTH; x++) {
+  for (let y = 0; y < levelConfig.boardHeight; y++) {
+    for (let x = 0; x < levelConfig.boardWidth; x++) {
       if (index < tilesData.length) {
         const tileData = tilesData[index];
         tiles.push({
@@ -65,6 +206,50 @@ export function generateGameBoard(): GameTile[] {
   return tiles;
 }
 
+// 打乱棋盘
+export function shuffleBoard(tiles: GameTile[], levelConfig: LevelConfig): GameTile[] {
+  const availableTiles = tiles.filter(tile => !tile.isMatched);
+  
+  // 提取可用方块的数据
+  const tilesData = availableTiles.map(tile => ({
+    type: tile.type,
+    image: tile.image
+  }));
+  
+  // 打乱数据
+  shuffleArray(tilesData);
+  
+  // 重新分配到位置
+  const newTiles: GameTile[] = [];
+  let dataIndex = 0;
+  
+  for (let y = 0; y < levelConfig.boardHeight; y++) {
+    for (let x = 0; x < levelConfig.boardWidth; x++) {
+      const existingTile = tiles.find(t => t.x === x && t.y === y);
+      
+      if (existingTile?.isMatched) {
+        // 保持已匹配的方块
+        newTiles.push(existingTile);
+      } else if (dataIndex < tilesData.length) {
+        // 分配新的数据
+        const tileData = tilesData[dataIndex];
+        newTiles.push({
+          id: `${x}-${y}`,
+          type: tileData.type,
+          image: tileData.image,
+          x,
+          y,
+          isSelected: false,
+          isMatched: false,
+        });
+        dataIndex++;
+      }
+    }
+  }
+  
+  return newTiles;
+}
+
 // 打乱数组
 function shuffleArray<T>(array: T[]): void {
   for (let i = array.length - 1; i > 0; i--) {
@@ -74,15 +259,15 @@ function shuffleArray<T>(array: T[]): void {
 }
 
 // 检查两个方块是否可以连接并返回路径
-export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[]): boolean | PathPoint[] {
+export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[], levelConfig: LevelConfig): boolean | PathPoint[] {
   if (tile1.type !== tile2.type || tile1.id === tile2.id) {
     return false;
   }
   
   // 创建棋盘状态数组
-  const board: boolean[][] = Array(GAME_CONFIG.BOARD_HEIGHT)
+  const board: boolean[][] = Array(levelConfig.boardHeight)
     .fill(null)
-    .map(() => Array(GAME_CONFIG.BOARD_WIDTH).fill(false));
+    .map(() => Array(levelConfig.boardWidth).fill(false));
   
   // 标记已匹配的方块为阻挡
   tiles.forEach(tile => {
@@ -280,7 +465,7 @@ function findExtendedDirectPath(start: Position, end: Position, board: boolean[]
 }
 
 // 获取提示（找到一对可以消除的方块）
-export function getHint(tiles: GameTile[]): [GameTile, GameTile] | null {
+export function getHint(tiles: GameTile[], levelConfig: LevelConfig): [GameTile, GameTile] | null {
   const availableTiles = tiles.filter(tile => !tile.isMatched);
   
   for (let i = 0; i < availableTiles.length; i++) {
@@ -288,7 +473,7 @@ export function getHint(tiles: GameTile[]): [GameTile, GameTile] | null {
       const tile1 = availableTiles[i];
       const tile2 = availableTiles[j];
       
-      if (canConnect(tile1, tile2, tiles)) {
+      if (canConnect(tile1, tile2, tiles, levelConfig)) {
         return [tile1, tile2];
       }
     }
@@ -303,6 +488,6 @@ export function isGameComplete(tiles: GameTile[]): boolean {
 }
 
 // 检查是否还有可消除的方块
-export function hasAvailableMoves(tiles: GameTile[]): boolean {
-  return getHint(tiles) !== null;
+export function hasAvailableMoves(tiles: GameTile[], levelConfig: LevelConfig): boolean {
+  return getHint(tiles, levelConfig) !== null;
 }

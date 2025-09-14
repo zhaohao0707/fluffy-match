@@ -1,44 +1,78 @@
-import { GameTile as GameTileType } from '@/types/game';
+import { GameTile } from '@/types/game';
 import { cn } from '@/lib/utils';
 
 interface GameTileProps {
-  tile: GameTileType;
-  onClick: (tile: GameTileType) => void;
+  tile: GameTile;
+  onClick: (tile: GameTile) => void;
   isHint?: boolean;
+  cardStyle?: string;
 }
 
-export default function GameTile({ tile, onClick, isHint = false }: GameTileProps) {
-  if (tile.isMatched) {
-    return (
-      <div 
-        className="w-12 h-12 md:w-16 md:h-16 border border-gray-200 bg-gray-100 rounded-lg opacity-30"
-        data-tile-id={tile.id}
-        data-grid-x={tile.x}
-        data-grid-y={tile.y}
-      />
-    );
+export default function GameTileComponent({ tile, onClick, isHint = false, cardStyle = '' }: GameTileProps) {
+  const handleClick = () => {
+    if (!tile.isMatched && !tile.isAnimating) {
+      onClick(tile);
+    }
+  };
+
+  if (tile.isMatched && !tile.isAnimating) {
+    return <div className="w-16 h-16 md:w-20 md:h-20" />; // 空占位符
   }
 
   return (
     <div
       className={cn(
-        "w-12 h-12 md:w-16 md:h-16 border-2 rounded-lg cursor-pointer transition-all duration-200 hover:scale-105 hover:shadow-lg",
-        "bg-white shadow-md flex items-center justify-center overflow-hidden",
-        tile.isSelected && "border-blue-500 bg-blue-50 scale-105 shadow-lg",
-        isHint && "animate-pulse border-yellow-400 bg-yellow-50",
-        !tile.isSelected && !isHint && "border-gray-300 hover:border-gray-400"
+        "relative w-16 h-16 md:w-20 md:h-20 cursor-pointer transition-all duration-200 transform hover:scale-105",
+        cardStyle,
+        {
+          "ring-4 ring-blue-400 ring-opacity-75 scale-110": tile.isSelected,
+          "ring-4 ring-yellow-400 ring-opacity-75 animate-pulse": isHint,
+          "opacity-0 pointer-events-none": tile.isMatched,
+          "animate-explode": tile.isAnimating && tile.animationType === 'explode',
+          "animate-shatter": tile.isAnimating && tile.animationType === 'shatter',
+          "animate-smoke": tile.isAnimating && tile.animationType === 'smoke',
+          "animate-fade-out": tile.isAnimating && tile.animationType === 'fade',
+        }
       )}
-      onClick={() => onClick(tile)}
+      onClick={handleClick}
       data-tile-id={tile.id}
       data-grid-x={tile.x}
       data-grid-y={tile.y}
     >
       <img
         src={tile.image}
-        alt={`萌宠 ${tile.type}`}
-        className="w-10 h-10 md:w-12 md:h-12 object-cover rounded"
-        loading="lazy"
+        alt={`Tile ${tile.type}`}
+        className="w-full h-full object-cover"
+        draggable={false}
       />
+      
+      {/* 爆炸效果 */}
+      {tile.isAnimating && tile.animationType === 'explode' && (
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-yellow-400 rounded-full animate-ping opacity-75" />
+          <div className="absolute inset-0 bg-orange-500 rounded-full animate-ping opacity-50" style={{ animationDelay: '0.1s' }} />
+          <div className="absolute inset-0 bg-red-500 rounded-full animate-ping opacity-25" style={{ animationDelay: '0.2s' }} />
+        </div>
+      )}
+      
+      {/* 破碎效果 */}
+      {tile.isAnimating && tile.animationType === 'shatter' && (
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-0 w-1/2 h-1/2 bg-white opacity-50 animate-bounce" />
+          <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-white opacity-50 animate-bounce" style={{ animationDelay: '0.1s' }} />
+          <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-white opacity-50 animate-bounce" style={{ animationDelay: '0.2s' }} />
+          <div className="absolute bottom-0 right-0 w-1/2 h-1/2 bg-white opacity-50 animate-bounce" style={{ animationDelay: '0.3s' }} />
+        </div>
+      )}
+      
+      {/* 烟雾效果 */}
+      {tile.isAnimating && tile.animationType === 'smoke' && (
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-gray-400 rounded-full opacity-60 animate-ping" />
+          <div className="absolute inset-0 bg-gray-300 rounded-full opacity-40 animate-ping" style={{ animationDelay: '0.2s' }} />
+          <div className="absolute inset-0 bg-gray-200 rounded-full opacity-20 animate-ping" style={{ animationDelay: '0.4s' }} />
+        </div>
+      )}
     </div>
   );
 }

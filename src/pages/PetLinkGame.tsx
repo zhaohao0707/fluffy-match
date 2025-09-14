@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { GameState, GameTile, PathPoint } from '@/types/game';
+import { GameState, GameTile, PathPoint, LevelConfig } from '@/types/game';
 import { 
   generateGameBoard, 
   canConnect, 
   getHint, 
   isGameComplete, 
   hasAvailableMoves,
+  shuffleBoard,
+  getLevelConfig,
   GAME_CONFIG 
 } from '@/utils/gameLogic';
 import GameBoard from '@/components/game/GameBoard';
@@ -15,16 +17,21 @@ import { useToast } from '@/hooks/use-toast';
 export default function PetLinkGame() {
   const { toast } = useToast();
   
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const [levelConfig, setLevelConfig] = useState<LevelConfig>(getLevelConfig(1));
+  
   const [gameState, setGameState] = useState<GameState>({
     tiles: [],
     score: 0,
-    timeLeft: GAME_CONFIG.INITIAL_TIME,
+    timeLeft: levelConfig.timeLimit,
     isPlaying: false,
     isPaused: false,
     selectedTiles: [],
     level: 1,
     gameOver: false,
     gameWon: false,
+    shuffleTimeLeft: levelConfig.shuffleInterval,
+    isShuffling: false,
   });
 
   const [hintTiles, setHintTiles] = useState<[GameTile, GameTile] | null>(null);
@@ -32,23 +39,29 @@ export default function PetLinkGame() {
   const [connectionTiles, setConnectionTiles] = useState<[GameTile, GameTile] | null>(null);
 
   // 初始化游戏
-  const initializeGame = useCallback(() => {
-    const tiles = generateGameBoard();
+  const initializeGame = useCallback((level: number = currentLevel) => {
+    const config = getLevelConfig(level);
+    const tiles = generateGameBoard(config);
+    
+    setLevelConfig(config);
     setGameState(prev => ({
       ...prev,
       tiles,
-      score: 0,
-      timeLeft: GAME_CONFIG.INITIAL_TIME,
+      score: level === 1 ? 0 : prev.score, // 保持总分数
+      timeLeft: config.timeLimit,
       isPlaying: false,
       isPaused: false,
       selectedTiles: [],
+      level,
       gameOver: false,
       gameWon: false,
+      shuffleTimeLeft: config.shuffleInterval,
+      isShuffling: false,
     }));
     setHintTiles(null);
     setConnectionPath(null);
     setConnectionTiles(null);
-  }, []);
+  }, [currentLevel]);
 
   // 开始游戏
   const startGame = useCallback(() => {
@@ -69,16 +82,29 @@ export default function PetLinkGame() {
 
   // 重新开始游戏
   const restartGame = useCallback(() => {
-    initializeGame();
+    initializeGame(currentLevel);
     toast({
       title: "游戏重新开始",
-      description: "新的挑战开始了！",
+      description: `关卡 ${currentLevel} 重新开始！`,
     });
-  }, [initializeGame, toast]);
+  }, [initializeGame, currentLevel, toast]);
+
+  // 下一关
+  const nextLevel = useCallback(() => {
+    const newLevel = currentLevel + 1;
+    if (newLevel <= 100) {
+      setCurrentLevel(newLevel);
+      initializeGame(newLevel);
+      toast({
+        title: "进入下一关",
+        description: `欢迎来到关卡 ${newLevel}！`,
+      });
+    }
+  }, [currentLevel, initializeGame, toast]);
 
   // 显示提示
   const showHint = useCallback(() => {
-    const hint = getHint(gameState.tiles);
+    const hint = getHint(gameState.tiles, levelConfig);
     if (hint) {
       setHintTiles(hint);
       toast({
@@ -94,11 +120,36 @@ export default function PetLinkGame() {
         variant: "destructive",
       });
     }
-  }, [gameState.tiles, toast]);
+  }, [gameState.tiles, levelConfig, toast]);
+
+  // 手动打乱
+  const handleShuffle = useCallback(() => {
+    if (levelConfig.shuffleInterval) {
+      setGameState(prev => {
+        const newTiles = shuffleBoard(prev.tiles, levelConfig);
+        return {
+          ...prev,
+          tiles: newTiles,
+          isShuffling: true,
+          shuffleTimeLeft: levelConfig.shuffleInterval,
+        };
+      });
+      
+      toast({
+        title: "棋盘已打乱",
+        description: "方块位置已重新排列！",
+      });
+
+      // 清除打乱状态
+      setTimeout(() => {
+        setGameState(prev => ({ ...prev, isShuffling: false }));
+      }, 500);
+    }
+  }, [levelConfig, toast]);
 
   // 处理方块点击
   const handleTileClick = useCallback((tile: GameTile) => {
-    if (!gameState.isPlaying || gameState.isPaused || tile.isMatched) {
+    if (!gameState.isPlaying || gameState.isPaused || tile.isMatched || tile.isAnimating) {
       return;
     }
 
@@ -148,14 +199,26 @@ export default function PetLinkGame() {
       // 如果选中了两个方块，检查是否可以连接
       if (newSelectedTiles.length === 2) {
         const [tile1, tile2] = newSelectedTiles;
-        const connectionResult = canConnect(tile1, tile2, newTiles);
+        const connectionResult = canConnect(tile1, tile2, newTiles, levelConfig);
         
         if (connectionResult && Array.isArray(connectionResult)) {
           // 可以连接，显示连接线
           setConnectionPath(connectionResult);
           setConnectionTiles([tile1, tile2]);
           
-          // 延迟消除方块，让玩家看到连接线
+          // 设置消除动画
+          const animationType = levelConfig.style.effectStyle as 'explode' | 'shatter' | 'smoke' | 'fade';
+          const tile1Index = newTiles.findIndex(t => t.id === tile1.id);
+          const tile2Index = newTiles.findIndex(t => t.id === tile2.id);
+          
+          if (tile1Index !== -1 && tile2Index !== -1) {
+            newTiles[tile1Index].isAnimating = true;
+            newTiles[tile1Index].animationType = animationType;
+            newTiles[tile2Index].isAnimating = true;
+            newTiles[tile2Index].animationType = animationType;
+          }
+          
+          // 延迟消除方块，让玩家看到连接线和动画
           setTimeout(() => {
             setGameState(currentState => {
               const updatedTiles = currentState.tiles.map(t => ({ ...t }));
@@ -165,8 +228,10 @@ export default function PetLinkGame() {
               if (tile1Index !== -1 && tile2Index !== -1) {
                 updatedTiles[tile1Index].isMatched = true;
                 updatedTiles[tile1Index].isSelected = false;
+                updatedTiles[tile1Index].isAnimating = false;
                 updatedTiles[tile2Index].isMatched = true;
                 updatedTiles[tile2Index].isSelected = false;
+                updatedTiles[tile2Index].isAnimating = false;
               }
 
               const newScore = currentState.score + GAME_CONFIG.POINTS_PER_MATCH;
@@ -194,7 +259,7 @@ export default function PetLinkGame() {
               }
 
               // 检查是否还有可消除的方块
-              if (!hasAvailableMoves(updatedTiles)) {
+              if (!hasAvailableMoves(updatedTiles, levelConfig)) {
                 return {
                   ...currentState,
                   tiles: updatedTiles,
@@ -212,7 +277,7 @@ export default function PetLinkGame() {
                 score: newScore,
               };
             });
-          }, 800); // 显示连接线800毫秒
+          }, 1000); // 显示连接线和动画1秒
 
           // 立即返回当前状态，保持选中状态直到连接线消失
           return {
@@ -247,7 +312,7 @@ export default function PetLinkGame() {
         selectedTiles: newSelectedTiles,
       };
     });
-  }, [gameState.isPlaying, gameState.isPaused, toast]);
+  }, [gameState.isPlaying, gameState.isPaused, levelConfig, toast]);
 
   // 游戏计时器
   useEffect(() => {
@@ -280,21 +345,74 @@ export default function PetLinkGame() {
     return () => clearInterval(timer);
   }, [gameState.isPlaying, gameState.isPaused, gameState.gameOver, gameState.gameWon, toast]);
 
+  // 自动打乱计时器
+  useEffect(() => {
+    if (!gameState.isPlaying || gameState.isPaused || gameState.gameOver || gameState.gameWon || !levelConfig.shuffleInterval) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setGameState(prev => {
+        if (prev.shuffleTimeLeft && prev.shuffleTimeLeft <= 1) {
+          const newTiles = shuffleBoard(prev.tiles, levelConfig);
+          toast({
+            title: "自动打乱",
+            description: "棋盘已自动重新排列！",
+          });
+          return {
+            ...prev,
+            tiles: newTiles,
+            shuffleTimeLeft: levelConfig.shuffleInterval,
+            isShuffling: true,
+          };
+        }
+        return {
+          ...prev,
+          shuffleTimeLeft: prev.shuffleTimeLeft ? prev.shuffleTimeLeft - 1 : undefined,
+        };
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [gameState.isPlaying, gameState.isPaused, gameState.gameOver, gameState.gameWon, levelConfig, toast]);
+
+  // 清除打乱状态
+  useEffect(() => {
+    if (gameState.isShuffling) {
+      const timer = setTimeout(() => {
+        setGameState(prev => ({ ...prev, isShuffling: false }));
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [gameState.isShuffling]);
+
   // 初始化游戏
   useEffect(() => {
-    initializeGame();
-  }, [initializeGame]);
+    initializeGame(1);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 p-4">
-      <div className="max-w-7xl mx-auto">
+    <div 
+      className="min-h-screen p-4"
+      style={{
+        backgroundImage: `url(${levelConfig.theme.background})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed'
+      }}
+    >
+      {/* 背景遮罩 */}
+      <div className="absolute inset-0 bg-black bg-opacity-30" />
+      
+      <div className="relative max-w-7xl mx-auto">
         {/* 游戏标题 */}
         <div className="text-center mb-6">
           <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent mb-2">
             萌宠连连看
           </h1>
-          <p className="text-gray-600 text-lg">
-            找到相同的萌宠并连接它们，挑战你的观察力和反应速度！
+          <p className="text-white text-lg drop-shadow-lg">
+            {levelConfig.theme.name} - {levelConfig.style.name}
           </p>
         </div>
 
@@ -302,10 +420,13 @@ export default function PetLinkGame() {
         <div className="mb-6">
           <GameControls
             gameState={gameState}
+            levelConfig={levelConfig}
             onStart={startGame}
             onPause={togglePause}
             onRestart={restartGame}
             onHint={showHint}
+            onShuffle={handleShuffle}
+            onNextLevel={nextLevel}
           />
         </div>
 
@@ -317,20 +438,27 @@ export default function PetLinkGame() {
             hintTiles={hintTiles}
             connectionPath={connectionPath}
             connectionTiles={connectionTiles}
+            levelConfig={levelConfig}
           />
         </div>
 
         {/* 游戏说明 */}
         <div className="mt-8 max-w-2xl mx-auto">
-          <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="bg-white bg-opacity-90 rounded-lg shadow-md p-6 backdrop-blur-sm">
             <h3 className="text-lg font-semibold text-gray-800 mb-3">游戏规则</h3>
             <ul className="text-gray-600 space-y-2 text-sm">
-              <li>• 点击两个相同的萌宠图案进行配对消除</li>
+              <li>• 点击两个相同的图案进行配对消除</li>
               <li>• 连接路径不能超过两个转弯</li>
               <li>• 连接路径上不能有其他方块阻挡</li>
               <li>• 在时间限制内消除所有方块即可获胜</li>
               <li>• 使用提示功能可以找到可消除的方块对</li>
               <li>• 成功连接时会显示蓝色连接线动画</li>
+              {levelConfig.shuffleInterval && (
+                <li>• 每 {levelConfig.shuffleInterval} 秒会自动打乱棋盘</li>
+              )}
+              {levelConfig.movingTiles && (
+                <li>• 部分方块会缓慢移动，增加挑战难度</li>
+              )}
             </ul>
           </div>
         </div>
