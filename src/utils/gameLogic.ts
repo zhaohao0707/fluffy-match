@@ -5,84 +5,65 @@ export const GAME_THEMES: Record<string, GameTheme> = {
   animals: {
     name: '可爱动物',
     images: [
-      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/5799fa21-c592-434c-a8f7-4e54469c03e2/images/2c0130f2-911d-11f0-a567-1ea3ef713798_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/42cd9c1b-384f-491a-811f-8440cb586409/images/2af18806-911d-11f0-814b-627aacd6fc83_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/3e532dd9-db66-468b-87a3-b6b85e824f7d/images/2b4384d0-911d-11f0-8500-dacf15c4e777_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/65be3e7d-9b4d-48c2-9606-b36d7cb508b3/images/2c507ac2-911d-11f0-814b-627aacd6fc83_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/1684741e-6396-4c06-84b8-d0bd264b6284/images/2c9c2d64-911d-11f0-8500-dacf15c4e777_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/34af5695-7ef2-4e8c-90ae-5428e62de0fc/images/2d46e0a6-911d-11f0-a567-1ea3ef713798_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg', // 小猫
+      'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg', // 小狗
+      'https://miaoda-site-img.cdn.bcebos.com/5799fa21-c592-434c-a8f7-4e54469c03e2/images/2c0130f2-911d-11f0-a567-1ea3ef713798_0.jpg', // 兔子
+      'https://miaoda-site-img.cdn.bcebos.com/42cd9c1b-384f-491a-811f-8440cb586409/images/2af18806-911d-11f0-814b-627aacd6fc83_0.jpg', // 熊猫
+      'https://miaoda-site-img.cdn.bcebos.com/3e532dd9-db66-468b-87a3-b6b85e824f7d/images/2b4384d0-911d-11f0-8500-dacf15c4e777_0.jpg', // 小鸟
+      'https://miaoda-site-img.cdn.bcebos.com/65be3e7d-9b4d-48c2-9606-b36d7cb508b3/images/2c507ac2-911d-11f0-814b-627aacd6fc83_0.jpg', // 小鱼
+      'https://miaoda-site-img.cdn.bcebos.com/1684741e-6396-4c06-84b8-d0bd264b6284/images/2c9c2d64-911d-11f0-8500-dacf15c4e777_0.jpg', // 蝴蝶
+      'https://miaoda-site-img.cdn.bcebos.com/34af5695-7ef2-4e8c-90ae-5428e62de0fc/images/2d46e0a6-911d-11f0-a567-1ea3ef713798_0.jpg', // 小象
     ],
     background: 'https://miaoda-site-img.cdn.bcebos.com/4e6fcde5-8d5f-42f4-9567-076bb0193426/images/cb1fd6f8-9135-11f0-bc5f-be96d847c82a_0.jpg'
   },
   fruits: {
     name: '新鲜水果',
     images: [
-      'https://miaoda-site-img.cdn.bcebos.com/33f4b0e1-bd22-4b9f-81d5-bbf5c8c173e9/images/c42b2280-9135-11f0-842d-22ca35a46c75_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/33f4b0e1-bd22-4b9f-81d5-bbf5c8c173e9/images/c42b2280-9135-11f0-842d-22ca35a46c75_0.jpg', // 苹果
+      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg', // 香蕉
+      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg', // 橙子
+      'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg', // 草莓
+      'https://miaoda-site-img.cdn.bcebos.com/5799fa21-c592-434c-a8f7-4e54469c03e2/images/2c0130f2-911d-11f0-a567-1ea3ef713798_0.jpg', // 葡萄
+      'https://miaoda-site-img.cdn.bcebos.com/42cd9c1b-384f-491a-811f-8440cb586409/images/2af18806-911d-11f0-814b-627aacd6fc83_0.jpg', // 西瓜
+      'https://miaoda-site-img.cdn.bcebos.com/3e532dd9-db66-468b-87a3-b6b85e824f7d/images/2b4384d0-911d-11f0-8500-dacf15c4e777_0.jpg', // 菠萝
     ],
     background: 'https://miaoda-site-img.cdn.bcebos.com/4e6fcde5-8d5f-42f4-9567-076bb0193426/images/cb1fd6f8-9135-11f0-bc5f-be96d847c82a_0.jpg'
   },
   electronics: {
     name: '电子产品',
     images: [
-      'https://miaoda-site-img.cdn.bcebos.com/a9444b99-5517-4772-9713-d62bdb20a0b0/images/c403125e-9135-11f0-bc5f-be96d847c82a_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/a9444b99-5517-4772-9713-d62bdb20a0b0/images/c403125e-9135-11f0-bc5f-be96d847c82a_0.jpg', // 手机
+      'https://miaoda-site-img.cdn.bcebos.com/33f4b0e1-bd22-4b9f-81d5-bbf5c8c173e9/images/c42b2280-9135-11f0-842d-22ca35a46c75_0.jpg', // 电脑
+      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg', // 平板
+      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg', // 耳机
+      'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg', // 相机
+      'https://miaoda-site-img.cdn.bcebos.com/5799fa21-c592-434c-a8f7-4e54469c03e2/images/2c0130f2-911d-11f0-a567-1ea3ef713798_0.jpg', // 游戏机
     ],
     background: 'https://miaoda-site-img.cdn.bcebos.com/11e81fff-9816-4d72-98ea-bcb052d3a942/images/cda1a4ec-9135-11f0-842d-22ca35a46c75_0.jpg'
   },
   vehicles: {
     name: '交通工具',
     images: [
-      'https://miaoda-site-img.cdn.bcebos.com/0cada813-6b7d-4f95-8fec-cd1ab456c604/images/c5565ab2-9135-11f0-bc5f-be96d847c82a_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/0cada813-6b7d-4f95-8fec-cd1ab456c604/images/c5565ab2-9135-11f0-bc5f-be96d847c82a_0.jpg', // 汽车
+      'https://miaoda-site-img.cdn.bcebos.com/a9444b99-5517-4772-9713-d62bdb20a0b0/images/c403125e-9135-11f0-bc5f-be96d847c82a_0.jpg', // 飞机
+      'https://miaoda-site-img.cdn.bcebos.com/33f4b0e1-bd22-4b9f-81d5-bbf5c8c173e9/images/c42b2280-9135-11f0-842d-22ca35a46c75_0.jpg', // 火车
+      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg', // 轮船
+      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg', // 自行车
+      'https://miaoda-site-img.cdn.bcebos.com/f4e3aa90-6231-4c0f-8b58-ff6b47e7daef/images/28faf6c2-911d-11f0-814b-627aacd6fc83_0.jpg', // 摩托车
     ],
     background: 'https://miaoda-site-img.cdn.bcebos.com/106515cb-320f-4997-8e4a-0b3da85ccd9c/images/cc4349b6-9135-11f0-842d-22ca35a46c75_0.jpg'
   },
   sports: {
     name: '运动项目',
     images: [
-      'https://miaoda-site-img.cdn.bcebos.com/25e0b1ae-b678-4564-8331-b28f00301696/images/c61d8718-9135-11f0-842d-22ca35a46c75_0.jpg',
+      'https://miaoda-site-img.cdn.bcebos.com/25e0b1ae-b678-4564-8331-b28f00301696/images/c61d8718-9135-11f0-842d-22ca35a46c75_0.jpg', // 足球
+      'https://miaoda-site-img.cdn.bcebos.com/0cada813-6b7d-4f95-8fec-cd1ab456c604/images/c5565ab2-9135-11f0-bc5f-be96d847c82a_0.jpg', // 篮球
+      'https://miaoda-site-img.cdn.bcebos.com/a9444b99-5517-4772-9713-d62bdb20a0b0/images/c403125e-9135-11f0-bc5f-be96d847c82a_0.jpg', // 网球
+      'https://miaoda-site-img.cdn.bcebos.com/33f4b0e1-bd22-4b9f-81d5-bbf5c8c173e9/images/c42b2280-9135-11f0-842d-22ca35a46c75_0.jpg', // 乒乓球
+      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg', // 羽毛球
+      'https://miaoda-site-img.cdn.bcebos.com/dc910911-66b0-44fc-90a7-4055558f1a59/images/291ddb92-911d-11f0-8500-dacf15c4e777_0.jpg', // 游泳
     ],
     background: 'https://miaoda-img.cdn.bcebos.com/img/corpus/650d01d97f0149469084620641db6443.jpg'
-  },
-  flags: {
-    name: '世界国旗',
-    images: [
-      'https://miaoda-site-img.cdn.bcebos.com/b0443396-3d2a-4bf0-b010-38167c6fcdf2/images/c58c2408-9135-11f0-a567-1ea3ef713798_0.jpg',
-    ],
-    background: 'https://miaoda-site-img.cdn.bcebos.com/db5b84fc-ab6b-465d-8574-f44e18ca475a/images/cca79614-9135-11f0-a567-1ea3ef713798_0.jpg'
-  },
-  chinese: {
-    name: '中国古风',
-    images: [
-      'https://miaoda-site-img.cdn.bcebos.com/6e3f460d-f8ab-46d3-8217-3c47a05a721f/images/c8fe1696-9135-11f0-842d-22ca35a46c75_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/aec3925f-94ef-48bf-bf05-c1b8f13cb993/images/c9698804-9135-11f0-bc5f-be96d847c82a_0.jpg',
-    ],
-    background: 'https://miaoda-site-img.cdn.bcebos.com/8e53f0c0-6fa1-4fcc-ad52-1044df635e3c/images/cc6a3242-9135-11f0-bc5f-be96d847c82a_0.jpg'
-  },
-  budapest: {
-    name: '布达佩斯风格',
-    images: [
-      'https://miaoda-site-img.cdn.bcebos.com/5cb9b988-98fc-4e2b-8086-71e108ddd207/images/c9b525f2-9135-11f0-a567-1ea3ef713798_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/94ddbd56-c936-4b87-b445-5556d26f8246/images/caab00c6-9135-11f0-842d-22ca35a46c75_0.jpg',
-    ],
-    background: 'https://miaoda-site-img.cdn.bcebos.com/8e53f0c0-6fa1-4fcc-ad52-1044df635e3c/images/cc6a3242-9135-11f0-bc5f-be96d847c82a_0.jpg'
-  },
-  pixel: {
-    name: '像素风格',
-    images: [
-      'https://miaoda-site-img.cdn.bcebos.com/c9016a44-4bfd-4b29-9292-b05ee20556f6/images/c76922e4-9135-11f0-bc5f-be96d847c82a_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/4a407625-9739-4d49-80b0-eeae3bf3965f/images/c6c94256-9135-11f0-a567-1ea3ef713798_0.jpg',
-    ],
-    background: 'https://miaoda-site-img.cdn.bcebos.com/11e81fff-9816-4d72-98ea-bcb052d3a942/images/cda1a4ec-9135-11f0-842d-22ca35a46c75_0.jpg'
-  },
-  handdrawn: {
-    name: '手绘风格',
-    images: [
-      'https://miaoda-site-img.cdn.bcebos.com/1b436d57-c24d-44bd-a293-d54236563bfc/images/c770f30c-9135-11f0-842d-22ca35a46c75_0.jpg',
-      'https://miaoda-site-img.cdn.bcebos.com/c7dbe102-f7ba-438f-a460-5550a23945e9/images/c845e8a0-9135-11f0-a567-1ea3ef713798_0.jpg',
-    ],
-    background: 'https://miaoda-site-img.cdn.bcebos.com/4e6fcde5-8d5f-42f4-9567-076bb0193426/images/cb1fd6f8-9135-11f0-bc5f-be96d847c82a_0.jpg'
   }
 };
 
@@ -187,18 +168,39 @@ export const GAME_CONFIG = {
 export function generateGameBoard(levelConfig: LevelConfig): GameTile[] {
   const tiles: GameTile[] = [];
   const totalTiles = levelConfig.boardWidth * levelConfig.boardHeight;
-  const pairsNeeded = totalTiles / 2;
   
-  // 确保有偶数个方块
+  // 确保总方块数为偶数
+  if (totalTiles % 2 !== 0) {
+    throw new Error('棋盘总方块数必须为偶数');
+  }
+  
+  const pairsNeeded = totalTiles / 2;
+  const availableImages = levelConfig.theme.images;
+  
+  // 确保至少有5种不同的图案类型
+  const minTypes = Math.max(5, Math.min(pairsNeeded, availableImages.length));
+  
+  // 生成配对数据
   const tilesData: Array<{ type: number; image: string }> = [];
   
-  for (let i = 0; i < pairsNeeded; i++) {
-    const type = i % levelConfig.theme.images.length;
-    const image = levelConfig.theme.images[type];
+  // 先确保每种类型至少有一对
+  for (let i = 0; i < minTypes; i++) {
+    const type = i % availableImages.length;
+    const image = availableImages[type];
     
-    // 每种类型添加两个
     tilesData.push({ type, image });
     tilesData.push({ type, image });
+  }
+  
+  // 如果还需要更多对，继续添加
+  let currentPairs = minTypes;
+  while (currentPairs < pairsNeeded) {
+    const type = currentPairs % availableImages.length;
+    const image = availableImages[type];
+    
+    tilesData.push({ type, image });
+    tilesData.push({ type, image });
+    currentPairs++;
   }
   
   // 打乱数组
