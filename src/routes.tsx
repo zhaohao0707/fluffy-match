@@ -1,4 +1,4 @@
-import SamplePage from './pages/SamplePage';
+import PetLinkGame from './pages/PetLinkGame';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -10,9 +10,9 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   {
-    name: '示例页面',
+    name: '萌宠连连看',
     path: '/',
-    element: <SamplePage />
+    element: <PetLinkGame />
   }
 ];
 
