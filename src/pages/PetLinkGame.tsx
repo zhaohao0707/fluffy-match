@@ -47,6 +47,7 @@ export default function PetLinkGame() {
     }));
     setHintTiles(null);
     setConnectionPath(null);
+    setConnectionTiles(null);
   }, []);
 
   // 开始游戏
@@ -103,6 +104,7 @@ export default function PetLinkGame() {
 
     setHintTiles(null); // 清除提示
     setConnectionPath(null); // 清除连接线
+    setConnectionTiles(null); // 清除连接方块
 
     setGameState(prev => {
       const newSelectedTiles = [...prev.selectedTiles];
@@ -118,120 +120,124 @@ export default function PetLinkGame() {
             newTiles[tileIndex].isSelected = false;
           }
         }
-      } else {
-        // 如果已经选中了两个方块，清除之前的选择
-        if (newSelectedTiles.length >= 2) {
-          newSelectedTiles.forEach(selectedTile => {
-            const tileIndex = newTiles.findIndex(t => t.id === selectedTile.id);
-            if (tileIndex !== -1) {
-              newTiles[tileIndex].isSelected = false;
-            }
-          });
-          newSelectedTiles.length = 0;
-        }
+        return {
+          ...prev,
+          tiles: newTiles,
+          selectedTiles: newSelectedTiles,
+        };
+      }
 
-        // 选中当前方块
-        newSelectedTiles.push(tile);
-        const tileIndex = newTiles.findIndex(t => t.id === tile.id);
-        if (tileIndex !== -1) {
-          newTiles[tileIndex].isSelected = true;
-        }
+      // 如果已经选中了两个方块，清除之前的选择
+      if (newSelectedTiles.length >= 2) {
+        newSelectedTiles.forEach(selectedTile => {
+          const tileIndex = newTiles.findIndex(t => t.id === selectedTile.id);
+          if (tileIndex !== -1) {
+            newTiles[tileIndex].isSelected = false;
+          }
+        });
+        newSelectedTiles.length = 0;
+      }
 
-        // 如果选中了两个方块，检查是否可以连接
-        if (newSelectedTiles.length === 2) {
-          const [tile1, tile2] = newSelectedTiles;
-          const connectionResult = canConnect(tile1, tile2, newTiles);
+      // 选中当前方块
+      newSelectedTiles.push(tile);
+      const tileIndex = newTiles.findIndex(t => t.id === tile.id);
+      if (tileIndex !== -1) {
+        newTiles[tileIndex].isSelected = true;
+      }
+
+      // 如果选中了两个方块，检查是否可以连接
+      if (newSelectedTiles.length === 2) {
+        const [tile1, tile2] = newSelectedTiles;
+        const connectionResult = canConnect(tile1, tile2, newTiles);
+        
+        if (connectionResult && Array.isArray(connectionResult)) {
+          // 可以连接，显示连接线
+          setConnectionPath(connectionResult);
+          setConnectionTiles([tile1, tile2]);
           
-          if (connectionResult && Array.isArray(connectionResult)) {
-            // 可以连接，显示连接线
-            setConnectionPath(connectionResult);
-            setConnectionTiles([tile1, tile2]);
-            
-            // 延迟消除方块，让玩家看到连接线
-            setTimeout(() => {
-              setGameState(currentState => {
-                const updatedTiles = currentState.tiles.map(t => ({ ...t }));
-                const tile1Index = updatedTiles.findIndex(t => t.id === tile1.id);
-                const tile2Index = updatedTiles.findIndex(t => t.id === tile2.id);
-                
-                if (tile1Index !== -1 && tile2Index !== -1) {
-                  updatedTiles[tile1Index].isMatched = true;
-                  updatedTiles[tile1Index].isSelected = false;
-                  updatedTiles[tile2Index].isMatched = true;
-                  updatedTiles[tile2Index].isSelected = false;
-                }
+          // 延迟消除方块，让玩家看到连接线
+          setTimeout(() => {
+            setGameState(currentState => {
+              const updatedTiles = currentState.tiles.map(t => ({ ...t }));
+              const tile1Index = updatedTiles.findIndex(t => t.id === tile1.id);
+              const tile2Index = updatedTiles.findIndex(t => t.id === tile2.id);
+              
+              if (tile1Index !== -1 && tile2Index !== -1) {
+                updatedTiles[tile1Index].isMatched = true;
+                updatedTiles[tile1Index].isSelected = false;
+                updatedTiles[tile2Index].isMatched = true;
+                updatedTiles[tile2Index].isSelected = false;
+              }
 
-                const newScore = currentState.score + GAME_CONFIG.POINTS_PER_MATCH;
-                
-                toast({
-                  title: "消除成功！",
-                  description: `+${GAME_CONFIG.POINTS_PER_MATCH} 分`,
-                });
+              const newScore = currentState.score + GAME_CONFIG.POINTS_PER_MATCH;
+              
+              toast({
+                title: "消除成功！",
+                description: `+${GAME_CONFIG.POINTS_PER_MATCH} 分`,
+              });
 
-                // 清除连接线
-                setConnectionPath(null);
-                setConnectionTiles(null);
+              // 清除连接线
+              setConnectionPath(null);
+              setConnectionTiles(null);
 
-                // 检查游戏是否完成
-                const gameComplete = isGameComplete(updatedTiles);
-                if (gameComplete) {
-                  return {
-                    ...currentState,
-                    tiles: updatedTiles,
-                    selectedTiles: [],
-                    score: newScore,
-                    gameWon: true,
-                    isPlaying: false,
-                  };
-                }
-
-                // 检查是否还有可消除的方块
-                if (!hasAvailableMoves(updatedTiles)) {
-                  return {
-                    ...currentState,
-                    tiles: updatedTiles,
-                    selectedTiles: [],
-                    score: newScore,
-                    gameOver: true,
-                    isPlaying: false,
-                  };
-                }
-
+              // 检查游戏是否完成
+              const gameComplete = isGameComplete(updatedTiles);
+              if (gameComplete) {
                 return {
                   ...currentState,
                   tiles: updatedTiles,
                   selectedTiles: [],
                   score: newScore,
+                  gameWon: true,
+                  isPlaying: false,
                 };
-              });
-            }, 800); // 显示连接线800毫秒
-
-            return {
-              ...prev,
-              tiles: newTiles,
-              selectedTiles: newSelectedTiles,
-            };
-          } else {
-            // 不能连接，清除选择
-            newSelectedTiles.forEach(selectedTile => {
-              const tileIndex = newTiles.findIndex(t => t.id === selectedTile.id);
-              if (tileIndex !== -1) {
-                newTiles[tileIndex].isSelected = false;
               }
-            });
-            
-            toast({
-              title: "无法连接",
-              description: "这两个方块无法连接！",
-              variant: "destructive",
-            });
 
-            return {
-              ...prev,
-              tiles: newTiles,
-              selectedTiles: [],
-            };
-          }
+              // 检查是否还有可消除的方块
+              if (!hasAvailableMoves(updatedTiles)) {
+                return {
+                  ...currentState,
+                  tiles: updatedTiles,
+                  selectedTiles: [],
+                  score: newScore,
+                  gameOver: true,
+                  isPlaying: false,
+                };
+              }
+
+              return {
+                ...currentState,
+                tiles: updatedTiles,
+                selectedTiles: [],
+                score: newScore,
+              };
+            });
+          }, 800); // 显示连接线800毫秒
+
+          // 立即返回当前状态，保持选中状态直到连接线消失
+          return {
+            ...prev,
+            tiles: newTiles,
+            selectedTiles: newSelectedTiles,
+          };
+        } else {
+          // 不能连接，立即清除所有选择状态
+          const clearedTiles = newTiles.map(t => ({
+            ...t,
+            isSelected: false
+          }));
+          
+          toast({
+            title: "无法连接",
+            description: "这两个方块无法连接！",
+            variant: "destructive",
+          });
+
+          return {
+            ...prev,
+            tiles: clearedTiles,
+            selectedTiles: [],
+          };
         }
       }
 
