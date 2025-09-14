@@ -49,7 +49,7 @@ export default function ConnectionLine({ path, startTileId, endTileId }: Connect
       }
       
       // 如果找不到对应的网格元素，根据起始和结束位置估算
-      const gridWidth = 12; // GAME_CONFIG.BOARD_WIDTH
+      const gridWidth = 8; // GAME_CONFIG.BOARD_WIDTH
       const gridHeight = 8; // GAME_CONFIG.BOARD_HEIGHT
       
       // 计算网格的大小和位置

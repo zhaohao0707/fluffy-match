@@ -14,7 +14,7 @@ export const PET_IMAGES = [
 
 // 游戏配置
 export const GAME_CONFIG = {
-  BOARD_WIDTH: 12,
+  BOARD_WIDTH: 8,
   BOARD_HEIGHT: 8,
   INITIAL_TIME: 300, // 5分钟
   POINTS_PER_MATCH: 100,
@@ -79,46 +79,74 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[]):
     return false;
   }
   
-  // 创建棋盘状态数组
-  const board: boolean[][] = Array(GAME_CONFIG.BOARD_HEIGHT)
+  // 创建扩展的棋盘状态数组（包含外围一圈空白区域）
+  const extendedWidth = GAME_CONFIG.BOARD_WIDTH + 2;
+  const extendedHeight = GAME_CONFIG.BOARD_HEIGHT + 2;
+  const board: boolean[][] = Array(extendedHeight)
     .fill(null)
-    .map(() => Array(GAME_CONFIG.BOARD_WIDTH).fill(false));
+    .map(() => Array(extendedWidth).fill(false));
   
-  // 标记已匹配的方块为阻挡
+  // 标记已匹配的方块为阻挡（坐标偏移+1）
   tiles.forEach(tile => {
     if (!tile.isMatched && tile.id !== tile1.id && tile.id !== tile2.id) {
-      board[tile.y][tile.x] = true;
+      board[tile.y + 1][tile.x + 1] = true;
     }
   });
   
   return findPathWithPoints(
+    { x: tile1.x + 1, y: tile1.y + 1 },
+    { x: tile2.x + 1, y: tile2.y + 1 },
+    board,
     { x: tile1.x, y: tile1.y },
-    { x: tile2.x, y: tile2.y },
-    board
+    { x: tile2.x, y: tile2.y }
   );
 }
 
 // 寻找连接路径并返回路径点（最多两个转弯）
-function findPathWithPoints(start: Position, end: Position, board: boolean[][]): PathPoint[] | false {
+function findPathWithPoints(
+  start: Position, 
+  end: Position, 
+  board: boolean[][],
+  originalStart: Position,
+  originalEnd: Position
+): PathPoint[] | false {
   // 直接连接
   const directPath = getDirectPath(start, end, board);
   if (directPath) {
-    return directPath;
+    return convertToOriginalCoordinates(directPath, originalStart, originalEnd);
   }
   
   // 一个转弯
   const oneCornerPath = getOneCornerPath(start, end, board);
   if (oneCornerPath) {
-    return oneCornerPath;
+    return convertToOriginalCoordinates(oneCornerPath, originalStart, originalEnd);
   }
   
   // 两个转弯
   const twoCornerPath = getTwoCornerPath(start, end, board);
   if (twoCornerPath) {
-    return twoCornerPath;
+    return convertToOriginalCoordinates(twoCornerPath, originalStart, originalEnd);
   }
   
   return false;
+}
+
+// 将扩展坐标转换回原始坐标
+function convertToOriginalCoordinates(
+  path: PathPoint[], 
+  originalStart: Position, 
+  originalEnd: Position
+): PathPoint[] {
+  const result = path.map((point, index) => {
+    if (index === 0) {
+      return originalStart;
+    } else if (index === path.length - 1) {
+      return originalEnd;
+    } else {
+      return { x: point.x - 1, y: point.y - 1 };
+    }
+  });
+  return result;
 }
 
 // 获取直接路径的点
