@@ -408,12 +408,17 @@ export default function PetLinkGame() {
       <div className="relative max-w-7xl mx-auto">
         {/* 游戏标题 */}
         <div className="text-center mb-6">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent mb-2">
-            萌宠连连看
+          <h1 className="text-4xl md:text-6xl font-bold mb-2 relative">
+            <span className="absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 bg-clip-text text-transparent blur-sm">
+              萌宠连连看
+            </span>
+            <span className="relative bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent drop-shadow-2xl">
+              萌宠连连看
+            </span>
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-yellow-200 to-white bg-clip-text text-transparent opacity-30 animate-pulse">
+              萌宠连连看
+            </div>
           </h1>
-          <p className="text-white text-lg drop-shadow-lg">
-            {levelConfig.theme.name} - {levelConfig.style.name}
-          </p>
         </div>
 
         {/* 游戏控制面板 */}

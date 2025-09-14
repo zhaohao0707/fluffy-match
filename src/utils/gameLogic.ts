@@ -271,7 +271,7 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[], 
     .fill(null)
     .map(() => Array(extendedWidth).fill(false));
   
-  // 标记已匹配的方块为阻挡（坐标偏移+1）
+  // 标记未匹配的方块为阻挡（坐标偏移+1）
   tiles.forEach(tile => {
     if (!tile.isMatched && tile.id !== tile1.id && tile.id !== tile2.id) {
       board[tile.y + 1][tile.x + 1] = true;
@@ -281,28 +281,123 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[], 
   const start = { x: tile1.x + 1, y: tile1.y + 1 };
   const end = { x: tile2.x + 1, y: tile2.y + 1 };
   
-  // 1. 检查直接连接（包括相邻）
-  const directPath = findDirectPath(start, end, board);
-  if (directPath) {
-    // 转换回原始坐标
-    return directPath.map(p => ({ x: p.x - 1, y: p.y - 1 }));
-  }
-  
-  // 2. 检查一个转弯的连接
-  const oneCornerPath = findOneCornerPath(start, end, board);
-  if (oneCornerPath) {
-    // 转换回原始坐标
-    return oneCornerPath.map(p => ({ x: p.x - 1, y: p.y - 1 }));
-  }
-  
-  // 3. 检查两个转弯的连接（包括外围连接）
-  const twoCornerPath = findTwoCornerPath(start, end, board);
-  if (twoCornerPath) {
-    // 转换回原始坐标
-    return twoCornerPath.map(p => ({ x: p.x - 1, y: p.y - 1 }));
+  // 使用BFS算法寻找最短路径，最多允许2个转弯
+  const path = findPathWithBFS(start, end, board);
+  if (path && path.length > 0) {
+    // 转换回原始坐标并验证转弯次数
+    const originalPath = path.map(p => ({ x: p.x - 1, y: p.y - 1 }));
+    if (countTurns(originalPath) <= 2) {
+      return originalPath;
+    }
   }
   
   return false;
+}
+
+// 使用BFS算法寻找路径
+function findPathWithBFS(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+  const height = board.length;
+  const width = board[0].length;
+  
+  // BFS队列，每个元素包含位置和路径
+  const queue: Array<{ pos: Position; path: PathPoint[] }> = [
+    { pos: start, path: [start] }
+  ];
+  
+  const visited = new Set<string>();
+  visited.add(`${start.x},${start.y}`);
+  
+  const directions = [
+    { x: 0, y: 1 },  // 下
+    { x: 0, y: -1 }, // 上
+    { x: 1, y: 0 },  // 右
+    { x: -1, y: 0 }  // 左
+  ];
+  
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const { pos, path } = current;
+    
+    // 如果到达目标点
+    if (pos.x === end.x && pos.y === end.y) {
+      return path;
+    }
+    
+    // 如果路径太长，跳过（最多允许4个点，即2个转弯）
+    if (path.length > 4) {
+      continue;
+    }
+    
+    // 探索四个方向
+    for (const dir of directions) {
+      let newX = pos.x + dir.x;
+      let newY = pos.y + dir.y;
+      
+      // 沿着当前方向一直走到边界或遇到障碍物
+      const linePoints: PathPoint[] = [];
+      
+      while (newX >= 0 && newX < width && newY >= 0 && newY < height) {
+        const key = `${newX},${newY}`;
+        
+        // 如果遇到障碍物，停止
+        if (board[newY][newX]) {
+          break;
+        }
+        
+        // 如果是目标点，直接返回路径
+        if (newX === end.x && newY === end.y) {
+          return [...path, { x: newX, y: newY }];
+        }
+        
+        // 如果没有访问过这个点
+        if (!visited.has(key)) {
+          visited.add(key);
+          linePoints.push({ x: newX, y: newY });
+        }
+        
+        newX += dir.x;
+        newY += dir.y;
+      }
+      
+      // 将这条线上的所有点加入队列
+      for (const point of linePoints) {
+        queue.push({
+          pos: point,
+          path: [...path, point]
+        });
+      }
+    }
+  }
+  
+  return null;
+}
+
+// 计算路径的转弯次数
+function countTurns(path: PathPoint[]): number {
+  if (path.length <= 2) return 0;
+  
+  let turns = 0;
+  let currentDirection: 'horizontal' | 'vertical' | null = null;
+  
+  for (let i = 1; i < path.length; i++) {
+    const prev = path[i - 1];
+    const curr = path[i];
+    
+    let direction: 'horizontal' | 'vertical';
+    if (prev.x === curr.x) {
+      direction = 'vertical';
+    } else {
+      direction = 'horizontal';
+    }
+    
+    if (currentDirection && currentDirection !== direction) {
+      turns++;
+    }
+    
+    currentDirection = direction;
+  }
+  
+  return turns;
 }
 
 // 检查直接连接（水平或垂直，包括相邻）
