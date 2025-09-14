@@ -79,182 +79,146 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[]):
     return false;
   }
   
-  // 创建扩展的棋盘状态数组（包含外围一圈空白区域）
-  const extendedWidth = GAME_CONFIG.BOARD_WIDTH + 2;
-  const extendedHeight = GAME_CONFIG.BOARD_HEIGHT + 2;
-  const board: boolean[][] = Array(extendedHeight)
+  // 创建棋盘状态数组
+  const board: boolean[][] = Array(GAME_CONFIG.BOARD_HEIGHT)
     .fill(null)
-    .map(() => Array(extendedWidth).fill(false));
+    .map(() => Array(GAME_CONFIG.BOARD_WIDTH).fill(false));
   
-  // 标记已匹配的方块为阻挡（坐标偏移+1）
+  // 标记已匹配的方块为阻挡
   tiles.forEach(tile => {
     if (!tile.isMatched && tile.id !== tile1.id && tile.id !== tile2.id) {
-      board[tile.y + 1][tile.x + 1] = true;
+      board[tile.y][tile.x] = true;
     }
   });
   
-  return findPathWithPoints(
-    { x: tile1.x + 1, y: tile1.y + 1 },
-    { x: tile2.x + 1, y: tile2.y + 1 },
-    board,
-    { x: tile1.x, y: tile1.y },
-    { x: tile2.x, y: tile2.y }
-  );
-}
-
-// 寻找连接路径并返回路径点（最多两个转弯）
-function findPathWithPoints(
-  start: Position, 
-  end: Position, 
-  board: boolean[][],
-  originalStart: Position,
-  originalEnd: Position
-): PathPoint[] | false {
-  // 直接连接
-  const directPath = getDirectPath(start, end, board);
+  const start = { x: tile1.x, y: tile1.y };
+  const end = { x: tile2.x, y: tile2.y };
+  
+  // 1. 检查直接连接（包括相邻）
+  const directPath = findDirectPath(start, end, board);
   if (directPath) {
-    return convertToOriginalCoordinates(directPath, originalStart, originalEnd);
+    return directPath;
   }
   
-  // 一个转弯
-  const oneCornerPath = getOneCornerPath(start, end, board);
+  // 2. 检查一个转弯的连接
+  const oneCornerPath = findOneCornerPath(start, end, board);
   if (oneCornerPath) {
-    return convertToOriginalCoordinates(oneCornerPath, originalStart, originalEnd);
+    return oneCornerPath;
   }
   
-  // 两个转弯
-  const twoCornerPath = getTwoCornerPath(start, end, board);
+  // 3. 检查两个转弯的连接（包括外围连接）
+  const twoCornerPath = findTwoCornerPath(start, end, board);
   if (twoCornerPath) {
-    return convertToOriginalCoordinates(twoCornerPath, originalStart, originalEnd);
+    return twoCornerPath;
   }
   
   return false;
 }
 
-// 将扩展坐标转换回原始坐标
-function convertToOriginalCoordinates(
-  path: PathPoint[], 
-  originalStart: Position, 
-  originalEnd: Position
-): PathPoint[] {
-  const result = path.map((point, index) => {
-    if (index === 0) {
-      return originalStart;
-    } else if (index === path.length - 1) {
-      return originalEnd;
-    } else {
-      return { x: point.x - 1, y: point.y - 1 };
-    }
-  });
-  return result;
-}
-
-// 获取直接路径的点
-function getDirectPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+// 检查直接连接（水平或垂直，包括相邻）
+function findDirectPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+  // 检查是否在同一行或同一列
   if (start.x === end.x) {
-    // 垂直路径
+    // 垂直连接
     const minY = Math.min(start.y, end.y);
     const maxY = Math.max(start.y, end.y);
+    
+    // 检查路径是否畅通
+    let blocked = false;
     for (let y = minY + 1; y < maxY; y++) {
-      if (board[y][start.x]) return null;
+      if (board[y][start.x]) {
+        blocked = true;
+        break;
+      }
     }
-    return [
-      { x: start.x, y: start.y },
-      { x: end.x, y: end.y }
-    ];
+    
+    if (!blocked) {
+      return [start, end];
+    }
   } else if (start.y === end.y) {
-    // 水平路径
+    // 水平连接
     const minX = Math.min(start.x, end.x);
     const maxX = Math.max(start.x, end.x);
+    
+    // 检查路径是否畅通
+    let blocked = false;
     for (let x = minX + 1; x < maxX; x++) {
-      if (board[start.y][x]) return null;
+      if (board[start.y][x]) {
+        blocked = true;
+        break;
+      }
     }
-    return [
-      { x: start.x, y: start.y },
-      { x: end.x, y: end.y }
-    ];
+    
+    if (!blocked) {
+      return [start, end];
+    }
   }
+  
   return null;
 }
 
-// 获取一个转弯的路径点
-function getOneCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+// 检查一个转弯的连接
+function findOneCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
   // 尝试两个可能的转弯点
   const corner1 = { x: start.x, y: end.y };
   const corner2 = { x: end.x, y: start.y };
   
-  // 检查转弯点1
-  if (!board[corner1.y][corner1.x]) {
-    if (isDirectPath(start, corner1, board) && isDirectPath(corner1, end, board)) {
-      return [
-        { x: start.x, y: start.y },
-        { x: corner1.x, y: corner1.y },
-        { x: end.x, y: end.y }
-      ];
+  // 检查转弯点1 (start.x, end.y)
+  if (isValidPosition(corner1, board) && !board[corner1.y][corner1.x]) {
+    const path1 = findDirectPath(start, corner1, board);
+    const path2 = findDirectPath(corner1, end, board);
+    if (path1 && path2) {
+      return [start, corner1, end];
     }
   }
   
-  // 检查转弯点2
-  if (!board[corner2.y][corner2.x]) {
-    if (isDirectPath(start, corner2, board) && isDirectPath(corner2, end, board)) {
-      return [
-        { x: start.x, y: start.y },
-        { x: corner2.x, y: corner2.y },
-        { x: end.x, y: end.y }
-      ];
+  // 检查转弯点2 (end.x, start.y)
+  if (isValidPosition(corner2, board) && !board[corner2.y][corner2.x]) {
+    const path1 = findDirectPath(start, corner2, board);
+    const path2 = findDirectPath(corner2, end, board);
+    if (path1 && path2) {
+      return [start, corner2, end];
     }
   }
   
   return null;
 }
 
-// 获取两个转弯的路径点
-function getTwoCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+// 检查两个转弯的连接（包括外围连接）
+function findTwoCornerPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
   const height = board.length;
   const width = board[0].length;
   
-  // 尝试水平延伸
-  for (let x = 0; x < width; x++) {
-    if (x !== start.x && x !== end.x) {
-      const mid1 = { x, y: start.y };
-      const mid2 = { x, y: end.y };
+  // 尝试通过水平线连接
+  for (let x = -1; x <= width; x++) {
+    const mid1 = { x, y: start.y };
+    const mid2 = { x, y: end.y };
+    
+    // 检查中间点是否有效且无阻挡
+    if (isValidExtendedPosition(mid1, board) && isValidExtendedPosition(mid2, board)) {
+      const path1 = findExtendedDirectPath(start, mid1, board);
+      const path2 = findExtendedDirectPath(mid1, mid2, board);
+      const path3 = findExtendedDirectPath(mid2, end, board);
       
-      if (!board[mid1.y][mid1.x] && !board[mid2.y][mid2.x]) {
-        if (
-          isDirectPath(start, mid1, board) &&
-          isDirectPath(mid1, mid2, board) &&
-          isDirectPath(mid2, end, board)
-        ) {
-          return [
-            { x: start.x, y: start.y },
-            { x: mid1.x, y: mid1.y },
-            { x: mid2.x, y: mid2.y },
-            { x: end.x, y: end.y }
-          ];
-        }
+      if (path1 && path2 && path3) {
+        return [start, mid1, mid2, end];
       }
     }
   }
   
-  // 尝试垂直延伸
-  for (let y = 0; y < height; y++) {
-    if (y !== start.y && y !== end.y) {
-      const mid1 = { x: start.x, y };
-      const mid2 = { x: end.x, y };
+  // 尝试通过垂直线连接
+  for (let y = -1; y <= height; y++) {
+    const mid1 = { x: start.x, y };
+    const mid2 = { x: end.x, y };
+    
+    // 检查中间点是否有效且无阻挡
+    if (isValidExtendedPosition(mid1, board) && isValidExtendedPosition(mid2, board)) {
+      const path1 = findExtendedDirectPath(start, mid1, board);
+      const path2 = findExtendedDirectPath(mid1, mid2, board);
+      const path3 = findExtendedDirectPath(mid2, end, board);
       
-      if (!board[mid1.y][mid1.x] && !board[mid2.y][mid2.x]) {
-        if (
-          isDirectPath(start, mid1, board) &&
-          isDirectPath(mid1, mid2, board) &&
-          isDirectPath(mid2, end, board)
-        ) {
-          return [
-            { x: start.x, y: start.y },
-            { x: mid1.x, y: mid1.y },
-            { x: mid2.x, y: mid2.y },
-            { x: end.x, y: end.y }
-          ];
-        }
+      if (path1 && path2 && path3) {
+        return [start, mid1, mid2, end];
       }
     }
   }
@@ -262,93 +226,57 @@ function getTwoCornerPath(start: Position, end: Position, board: boolean[][]): P
   return null;
 }
 
-// 检查直接路径
-function isDirectPath(start: Position, end: Position, board: boolean[][]): boolean {
+// 检查位置是否在棋盘内
+function isValidPosition(pos: Position, board: boolean[][]): boolean {
+  return pos.x >= 0 && pos.x < board[0].length && pos.y >= 0 && pos.y < board.length;
+}
+
+// 检查扩展位置是否有效（包括外围）
+function isValidExtendedPosition(pos: Position, board: boolean[][]): boolean {
+  const height = board.length;
+  const width = board[0].length;
+  
+  // 外围位置总是有效的
+  if (pos.x === -1 || pos.x === width || pos.y === -1 || pos.y === height) {
+    return true;
+  }
+  
+  // 内部位置需要检查是否被阻挡
+  return isValidPosition(pos, board) && !board[pos.y][pos.x];
+}
+
+// 扩展的直接路径查找（支持外围）
+function findExtendedDirectPath(start: Position, end: Position, board: boolean[][]): PathPoint[] | null {
+  const height = board.length;
+  const width = board[0].length;
+  
   if (start.x === end.x) {
     // 垂直路径
     const minY = Math.min(start.y, end.y);
     const maxY = Math.max(start.y, end.y);
+    
     for (let y = minY + 1; y < maxY; y++) {
-      if (board[y][start.x]) return false;
+      // 如果在棋盘内且被阻挡，则路径不通
+      if (y >= 0 && y < height && start.x >= 0 && start.x < width && board[y][start.x]) {
+        return null;
+      }
     }
-    return true;
+    return [start, end];
   } else if (start.y === end.y) {
     // 水平路径
     const minX = Math.min(start.x, end.x);
     const maxX = Math.max(start.x, end.x);
+    
     for (let x = minX + 1; x < maxX; x++) {
-      if (board[start.y][x]) return false;
-    }
-    return true;
-  }
-  return false;
-}
-
-// 检查一个转弯的路径
-function isOneCornerPath(start: Position, end: Position, board: boolean[][]): boolean {
-  // 尝试两个可能的转弯点
-  const corner1 = { x: start.x, y: end.y };
-  const corner2 = { x: end.x, y: start.y };
-  
-  // 检查转弯点1
-  if (!board[corner1.y][corner1.x]) {
-    if (isDirectPath(start, corner1, board) && isDirectPath(corner1, end, board)) {
-      return true;
-    }
-  }
-  
-  // 检查转弯点2
-  if (!board[corner2.y][corner2.x]) {
-    if (isDirectPath(start, corner2, board) && isDirectPath(corner2, end, board)) {
-      return true;
-    }
-  }
-  
-  return false;
-}
-
-// 检查两个转弯的路径
-function isTwoCornerPath(start: Position, end: Position, board: boolean[][]): boolean {
-  const height = board.length;
-  const width = board[0].length;
-  
-  // 尝试水平延伸
-  for (let x = 0; x < width; x++) {
-    if (x !== start.x && x !== end.x) {
-      const mid1 = { x, y: start.y };
-      const mid2 = { x, y: end.y };
-      
-      if (!board[mid1.y][mid1.x] && !board[mid2.y][mid2.x]) {
-        if (
-          isDirectPath(start, mid1, board) &&
-          isDirectPath(mid1, mid2, board) &&
-          isDirectPath(mid2, end, board)
-        ) {
-          return true;
-        }
+      // 如果在棋盘内且被阻挡，则路径不通
+      if (x >= 0 && x < width && start.y >= 0 && start.y < height && board[start.y][x]) {
+        return null;
       }
     }
+    return [start, end];
   }
   
-  // 尝试垂直延伸
-  for (let y = 0; y < height; y++) {
-    if (y !== start.y && y !== end.y) {
-      const mid1 = { x: start.x, y };
-      const mid2 = { x: end.x, y };
-      
-      if (!board[mid1.y][mid1.x] && !board[mid2.y][mid2.x]) {
-        if (
-          isDirectPath(start, mid1, board) &&
-          isDirectPath(mid1, mid2, board) &&
-          isDirectPath(mid2, end, board)
-        ) {
-          return true;
-        }
-      }
-    }
-  }
-  
-  return false;
+  return null;
 }
 
 // 获取提示（找到一对可以消除的方块）
