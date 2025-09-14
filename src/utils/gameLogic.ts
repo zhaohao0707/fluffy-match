@@ -264,37 +264,42 @@ export function canConnect(tile1: GameTile, tile2: GameTile, tiles: GameTile[], 
     return false;
   }
   
-  // 创建棋盘状态数组
-  const board: boolean[][] = Array(levelConfig.boardHeight)
+  // 创建扩展的棋盘状态数组（包括外围一圈）
+  const extendedWidth = levelConfig.boardWidth + 2;
+  const extendedHeight = levelConfig.boardHeight + 2;
+  const board: boolean[][] = Array(extendedHeight)
     .fill(null)
-    .map(() => Array(levelConfig.boardWidth).fill(false));
+    .map(() => Array(extendedWidth).fill(false));
   
-  // 标记已匹配的方块为阻挡
+  // 标记已匹配的方块为阻挡（坐标偏移+1）
   tiles.forEach(tile => {
     if (!tile.isMatched && tile.id !== tile1.id && tile.id !== tile2.id) {
-      board[tile.y][tile.x] = true;
+      board[tile.y + 1][tile.x + 1] = true;
     }
   });
   
-  const start = { x: tile1.x, y: tile1.y };
-  const end = { x: tile2.x, y: tile2.y };
+  const start = { x: tile1.x + 1, y: tile1.y + 1 };
+  const end = { x: tile2.x + 1, y: tile2.y + 1 };
   
   // 1. 检查直接连接（包括相邻）
   const directPath = findDirectPath(start, end, board);
   if (directPath) {
-    return directPath;
+    // 转换回原始坐标
+    return directPath.map(p => ({ x: p.x - 1, y: p.y - 1 }));
   }
   
   // 2. 检查一个转弯的连接
   const oneCornerPath = findOneCornerPath(start, end, board);
   if (oneCornerPath) {
-    return oneCornerPath;
+    // 转换回原始坐标
+    return oneCornerPath.map(p => ({ x: p.x - 1, y: p.y - 1 }));
   }
   
   // 3. 检查两个转弯的连接（包括外围连接）
   const twoCornerPath = findTwoCornerPath(start, end, board);
   if (twoCornerPath) {
-    return twoCornerPath;
+    // 转换回原始坐标
+    return twoCornerPath.map(p => ({ x: p.x - 1, y: p.y - 1 }));
   }
   
   return false;
